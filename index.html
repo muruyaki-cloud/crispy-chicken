@@ -2,32 +2,25 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="センター検索" />
-  <title>センター検索（現場 / work）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>現場・work 検索PWA</title>
   <style>
     :root {
       --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
+      --card: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-text: #082f49;
+      --pin: #facc15;
+      --pdf: #34d399;
       --border: #334155;
-      --ok: #22c55e;
-      --warn: #f59e0b;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(28px + env(safe-area-inset-bottom));
     }
     header {
       position: sticky;
@@ -36,270 +29,430 @@
       background: rgba(15, 23, 42, 0.95);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
+      padding: 12px;
     }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    h1 { font-size: 16px; margin: 0; font-weight: 700; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    button, label.btn, a.btn {
-      appearance: none;
-      border: 0;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 7px 10px;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-    .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .btn-map { background: var(--accent); color: var(--accent-text); width: 100%; padding: 11px; font-size: 14px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
-    .tab { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 9px; font-size: 13px; }
-    .tab.active { background: var(--surface-2); color: var(--text); border-color: var(--accent); }
-    .search-wrap { position: relative; }
-    input[type="search"] {
-      width: 100%;
-      padding: 11px 36px 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input[type="search"], select, button, label.btn, a.btn-link {
+      background: var(--card);
       color: var(--text);
-      font-size: 16px;
-      outline: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      text-decoration: none;
     }
-    input[type="search"]:focus { border-color: var(--accent); }
-    .clear-btn {
-      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-      background: transparent; color: var(--muted); padding: 6px 8px; font-size: 14px;
+    input[type="search"] { flex: 1; min-width: 160px; }
+    button, label.btn, a.btn-link { cursor: pointer; }
+    button.active {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+    a.drive-btn {
+      background: var(--pdf);
+      color: #0f172a;
+      font-weight: 700;
+      border-color: var(--pdf);
     }
     .meta {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: var(--muted); padding: 8px 14px 4px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .status::before {
-      content: ""; display: inline-block; width: 8px; height: 8px;
-      border-radius: 50%; margin-right: 6px; background: var(--warn);
+    main {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      max-width: 900px;
+      margin: 0 auto;
     }
-    .status.ok::before { background: var(--ok); }
-    main { padding: 6px 14px 0; display: grid; gap: 10px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; display: grid; gap: 8px;
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
-    .name { font-size: 15px; font-weight: 700; line-height: 1.4; word-break: break-word; }
-    .sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
-    .badge { background: var(--surface-2); color: var(--text); padding: 2px 8px; border-radius: 999px; }
-    .memo { font-size: 13px; color: #cbd5e1; white-space: pre-wrap; }
-    .pdf-link { color: var(--accent); font-size: 13px; text-decoration: none; }
-    .empty { text-align: center; color: var(--muted); padding: 36px 12px; font-size: 14px; }
-    input[type="file"] { display: none; }
+    .title { font-weight: 700; font-size: 15px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .badge {
+      display: inline-block;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .pin-btn {
+      background: transparent;
+      border-color: var(--border);
+      font-size: 16px;
+      padding: 6px 8px;
+    }
+    .pin-btn.pinned { color: var(--pin); border-color: var(--pin); }
+    .pdf-btn {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 7px 8px;
+    }
+    .pdf-btn.has-pdf {
+      color: #0f172a;
+      background: var(--pdf);
+      border-color: var(--pdf);
+      font-weight: 700;
+    }
+    .map-link {
+      text-decoration: none;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .hidden-input { display: none; }
   </style>
 </head>
 <body>
   <header>
     <div class="row">
-      <h1>センター検索</h1>
-      <div class="actions">
-        <label class="btn btn-ghost" for="siteFile">現場CSV</label>
-        <input id="siteFile" type="file" accept=".csv,text/csv" />
-        <label class="btn btn-ghost" for="workFile">work CSV</label>
-        <input id="workFile" type="file" accept=".csv,text/csv" />
-        <button id="reloadBtn" class="btn btn-ghost" type="button">再読込</button>
-      </div>
+      <button id="tabGenba" class="active" type="button">現場</button>
+      <button id="tabWork" type="button">work</button>
+      <select id="cityFilter" aria-label="市町村で絞り込み">
+        <option value="">全市町村</option>
+      </select>
+      <select id="sortMode" aria-label="並び順">
+        <option value="usage">よく使う順（★優先）</option>
+        <option value="csv">CSV順</option>
+      </select>
+      <a class="btn-link drive-btn" href="https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=sharing" target="_blank" rel="noopener">PDFフォルダ</a>
     </div>
-    <div class="tabs">
-      <button id="tabSite" class="tab active" type="button">現場</button>
-      <button id="tabWork" class="tab" type="button">work</button>
+    <div class="row" style="margin-top:8px;">
+      <input id="searchBox" type="search" placeholder="センター・現場名・住所・市町村で検索..." />
+      <button id="reloadBtn" type="button">再読込</button>
+      <label class="btn">現場CSV<input id="genbaFile" class="hidden-input" type="file" accept=".csv" /></label>
+      <label class="btn">work CSV<input id="workFile" class="hidden-input" type="file" accept=".csv" /></label>
+      <button id="resetUsageBtn" type="button">履歴クリア</button>
     </div>
-    <div class="search-wrap">
-      <input id="searchInput" type="search" placeholder="名称・市町村・メモで検索..." autocomplete="off" />
-      <button id="clearBtn" class="clear-btn" type="button" aria-label="クリア">✕</button>
+    <div class="meta">
+      <span id="statusText">読み込み待機中...</span>
+      <span id="countText">0件</span>
     </div>
   </header>
-
-  <div class="meta">
-    <span id="statusText" class="status">待機中</span>
-    <span id="countText">0件</span>
-  </div>
-
   <main id="list"></main>
 
   <script>
+    const STORAGE_KEY = 'pwa_state_v2';
+    const PDF_FOLDER_URL = 'https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=sharing';
     const FILES = {
-      site: "./現場_整理済み.csv",
-      work: "./work_formatted.csv"
-    };
-    const CACHE_KEYS = {
-      site: "center_csv_site_v1",
-      work: "center_csv_work_v1"
+      genba: './現場_整理済み.csv',
+      work: './work_formatted.csv'
     };
 
-    const state = { tab: "site", site: [], work: [] };
-    const $ = (id) => document.getElementById(id);
+    let state = {
+      tab: 'genba',
+      city: '',
+      sortMode: 'usage',
+      query: '',
+      data: { genba: [], work: [] },
+      meta: loadMeta()
+    };
 
-    function parseCsv(text) {
-      const clean = text.replace(/^\uFEFF/, "");
-      const rows = [];
-      let row = [], cell = "", inQuotes = false;
-      for (let i = 0; i < clean.length; i++) {
-        const ch = clean[i], next = clean[i + 1];
-        if (inQuotes) {
-          if (ch === '"' && next === '"') { cell += '"'; i++; }
-          else if (ch === '"') { inQuotes = false; }
-          else { cell += ch; }
-        } else {
-          if (ch === '"') { inQuotes = true; }
-          else if (ch === ",") { row.push(cell); cell = ""; }
-          else if (ch === "\n" || (ch === "\r" && next === "\n")) {
-            row.push(cell); rows.push(row); row = []; cell = "";
-            if (ch === "\r") i++;
-          } else if (ch !== "\r") { cell += ch; }
+    function loadMeta() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveMeta() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.meta));
+    }
+
+    function itemKey(tab, row) {
+      return `${tab}::${row.name}::${row.address}`;
+    }
+
+    function getMeta(tab, row) {
+      return state.meta[itemKey(tab, row)] || { count: 0, pinned: false, lastUsed: 0, pdf: '' };
+    }
+
+    function bumpUsage(tab, row) {
+      const k = itemKey(tab, row);
+      const cur = getMeta(tab, row);
+      cur.count += 1;
+      cur.lastUsed = Date.now();
+      state.meta[k] = cur;
+      saveMeta();
+      render();
+    }
+
+    function togglePin(tab, row) {
+      const k = itemKey(tab, row);
+      const cur = getMeta(tab, row);
+      cur.pinned = !cur.pinned;
+      state.meta[k] = cur;
+      saveMeta();
+      render();
+    }
+
+    function handlePdf(tab, row) {
+      const k = itemKey(tab, row);
+      const cur = getMeta(tab, row);
+      const currentUrl = cur.pdf || row.pdf || '';
+
+      if (currentUrl) {
+        const openIt = confirm(`登録済みPDFを開きますか？\n（キャンセルを押すとURLの編集・削除ができます）`);
+        if (openIt) {
+          bumpUsage(tab, row);
+          window.open(currentUrl, '_blank', 'noopener');
+          return;
         }
       }
-      if (cell.length || row.length) { row.push(cell); rows.push(row); }
-      if (!rows.length) return [];
-      const headers = rows[0].map((h) => h.trim());
-      return rows.slice(1)
-        .filter((r) => r.some((c) => String(c).trim() !== ""))
-        .map((r) => {
-          const obj = {};
-          headers.forEach((h, idx) => { obj[h] = (r[idx] ?? "").trim(); });
-          return {
-            name: obj["現場名"] || obj["取引先名"] || obj["名称"] || r[0]?.trim() || "",
-            city: obj["市町村"] || "",
-            mapUrl: obj["マップURL"] || "",
-            pdf: obj["PDF"] || "",
-            memo: obj["メモ"] || obj["ラストワンマイル"] || ""
-          };
-        });
-    }
 
-    async function decodeCsvBuffer(buf) {
-      try {
-        const txt = new TextDecoder("utf-8", { fatal: true }).decode(buf);
-        return txt;
-      } catch (_) {
-        return new TextDecoder("shift-jis").decode(buf);
-      }
-    }
-
-    function setStatus(msg, ok = false) {
-      const el = $("statusText");
-      el.textContent = msg;
-      el.classList.toggle("ok", ok);
-    }
-
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
-
-    function render() {
-      const rows = state[state.tab] || [];
-      const q = $("searchInput").value.trim().toLowerCase();
-      const filtered = q
-        ? rows.filter((r) => `${r.name} ${r.city} ${r.memo}`.toLowerCase().includes(q))
-        : rows;
-
-      $("countText").textContent = `${filtered.length} / ${rows.length}件`;
-      const list = $("list");
-      if (!filtered.length) {
-        list.innerHTML = `<div class="empty">該当データがありません。上の「現場CSV」「work CSV」から読み込めます。</div>`;
-        return;
-      }
-      list.innerHTML = filtered.map((r) => {
-        const href = r.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name)}`;
-        return `
-          <article class="card">
-            <div class="name">${esc(r.name || "(名称なし)")}</div>
-            <div class="sub">
-              ${r.city ? `<span class="badge">${esc(r.city)}</span>` : ""}
-              ${r.pdf ? `<a class="pdf-link" href="${esc(r.pdf)}" target="_blank" rel="noopener">PDFを開く</a>` : ""}
-            </div>
-            ${r.memo ? `<div class="memo">${esc(r.memo)}</div>` : ""}
-            <a class="btn btn-map" href="${esc(href)}" target="_blank" rel="noopener">マップを開く</a>
-          </article>
-        `;
-      }).join("");
-    }
-
-    async function loadFromUrl(kind, force = false) {
-      const cached = localStorage.getItem(CACHE_KEYS[kind]);
-      if (cached && !force) {
-        try { state[kind] = JSON.parse(cached); } catch (_) {}
-      }
-      try {
-        const res = await fetch(`${FILES[kind]}?_=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await decodeCsvBuffer(await res.arrayBuffer());
-        const parsed = parseCsv(text);
-        state[kind] = parsed;
-        localStorage.setItem(CACHE_KEYS[kind], JSON.stringify(parsed));
-        return true;
-      } catch (_) {
-        return Boolean(state[kind].length);
-      }
-    }
-
-    async function init(force = false) {
-      setStatus("読込中...", false);
-      const [okSite, okWork] = await Promise.all([
-        loadFromUrl("site", force),
-        loadFromUrl("work", force)
-      ]);
+      const input = prompt(
+        `「${row.name}」に紐づけるPDFのURLを入力してください\n（空欄で削除 / フォルダを開くには右上の「PDFフォルダ」を使用）`,
+        currentUrl
+      );
+      if (input === null) return;
+      cur.pdf = input.trim();
+      state.meta[k] = cur;
+      saveMeta();
       render();
-      if (okSite && okWork) setStatus("2CSV 同期済み", true);
-      else if (okSite || okWork) setStatus("一部CSV 読込済み", true);
-      else setStatus("CSV未読込（手動選択可）", false);
     }
 
-    function bindFile(inputId, kind) {
-      $(inputId).addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const text = await decodeCsvBuffer(await file.arrayBuffer());
-        const parsed = parseCsv(text);
-        state[kind] = parsed;
-        localStorage.setItem(CACHE_KEYS[kind], JSON.stringify(parsed));
-        state.tab = kind;
-        $("tabSite").classList.toggle("active", kind === "site");
-        $("tabWork").classList.toggle("active", kind === "work");
-        render();
-        setStatus(`${file.name} 読込済み`, true);
-        e.target.value = "";
+    function extractCity(address) {
+      if (!address) return '';
+      const cleaned = address.replace(/^〒?\d{3}-?\d{4}\s*/, '').trim();
+      const withoutPref = cleaned.replace(/^(北海道|青森県|岩手県|宮城県|秋田県|山形県|福島県|茨城県|栃木県|群馬県|埼玉県|千葉県|東京都|神奈川県|新潟県|富山県|石川県|福井県|山梨県|長野県|岐阜県|静岡県|愛知県|三重県|滋賀県|京都府|大阪府|兵庫県|奈良県|和歌山県|鳥取県|島根県|岡山県|広島県|山口県|徳島県|香川県|愛媛県|高知県|福岡県|佐賀県|長崎県|熊本県|大分県|宮崎県|鹿児島県|沖縄県)/, '');
+      const m = withoutPref.match(/^([^\s]+?郡[^\s]+?[町村]|[^\s]+?市[^\s]+?区|[^\s]+?[市区町村])/);
+      return m ? m[1] : '';
+    }
+
+    function decodeCsvBuffer(buf) {
+      const utf8 = new TextDecoder('utf-8').decode(buf);
+      if (!utf8.includes('\uFFFD')) return utf8;
+      return new TextDecoder('shift-jis').decode(buf);
+    }
+
+    function parseCsv(text) {
+      const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(Boolean);
+      if (lines.length === 0) return [];
+      const splitLine = (line) => {
+        const out = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === ',' && !inQ) {
+            out.push(cur.trim()); cur = '';
+          } else cur += ch;
+        }
+        out.push(cur.trim());
+        return out;
+      };
+      const headers = splitLine(lines[0]).map(h => h.replace(/^\uFEFF/, ''));
+      const findIdx = (cands) => headers.findIndex(h => cands.some(c => h.toLowerCase().includes(c)));
+      const nameIdx = Math.max(0, findIdx(['name', '名称', '現場', 'センター', 'title']));
+      const addrIdx = findIdx(['address', '住所', 'addr', '場所']);
+      const cityIdx = findIdx(['市町村', '市区町村', 'city', '自治体']);
+      const noteIdx = findIdx(['note', '備考', 'memo', '区分']);
+      const pdfIdx = findIdx(['pdf', '資料', 'drive', 'url']);
+
+      return lines.slice(1).map((line, idx) => {
+        const cols = splitLine(line);
+        const name = cols[nameIdx] || cols[0] || `項目${idx + 1}`;
+        const address = addrIdx >= 0 ? (cols[addrIdx] || '') : (cols[1] || '');
+        const city = (cityIdx >= 0 && cols[cityIdx]) ? cols[cityIdx] : extractCity(address);
+        const note = noteIdx >= 0 ? (cols[noteIdx] || '') : '';
+        const pdf = pdfIdx >= 0 ? (cols[pdfIdx] || '') : '';
+        return { idx, name, address, city, note, pdf };
       });
     }
 
-    $("tabSite").addEventListener("click", () => {
-      state.tab = "site";
-      $("tabSite").classList.add("active");
-      $("tabWork").classList.remove("active");
-      render();
-    });
-    $("tabWork").addEventListener("click", () => {
-      state.tab = "work";
-      $("tabWork").classList.add("active");
-      $("tabSite").classList.remove("active");
-      render();
-    });
-    $("searchInput").addEventListener("input", render);
-    $("clearBtn").addEventListener("click", () => { $("searchInput").value = ""; render(); });
-    $("reloadBtn").addEventListener("click", () => init(true));
-
-    bindFile("siteFile", "site");
-    bindFile("workFile", "work");
-
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-      const sw = `self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",()=>self.clients.claim());`;
-      navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: "application/javascript" }))).catch(() => {});
+    function updateCityOptions() {
+      const sel = document.getElementById('cityFilter');
+      const cities = [...new Set(state.data[state.tab].map(r => r.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja'));
+      const prev = state.city;
+      sel.innerHTML = '<option value="">全市町村</option>';
+      for (const c of cities) {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      }
+      if (cities.includes(prev)) sel.value = prev;
+      else {
+        state.city = '';
+        sel.value = '';
+      }
     }
 
-    init(false);
+    async function fetchCsv(tab, force = false) {
+      const url = `${FILES[tab]}${force ? `?t=${Date.now()}` : ''}`;
+      const res = await fetch(url, { cache: force ? 'reload' : 'default' });
+      if (!res.ok) throw new Error(`${tab} HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      state.data[tab] = parseCsv(decodeCsvBuffer(buf));
+    }
+
+    async function loadAll(force = false) {
+      const results = await Promise.allSettled([fetchCsv('genba', force), fetchCsv('work', force)]);
+      const okCount = results.filter(r => r.status === 'fulfilled').length;
+      document.getElementById('statusText').textContent =
+        okCount === 2 ? '2CSV 同期済み' : `一部読込 (${okCount}/2)`;
+      updateCityOptions();
+      render();
+    }
+
+    function getSortedRows() {
+      const q = state.query.trim().toLowerCase();
+      const rows = state.data[state.tab].filter(r => {
+        if (state.city && r.city !== state.city) return false;
+        if (!q) return true;
+        return `${r.name} ${r.address} ${r.city} ${r.note}`.toLowerCase().includes(q);
+      });
+      if (state.sortMode === 'csv') {
+        return [...rows].sort((a, b) => a.idx - b.idx);
+      }
+      return [...rows].sort((a, b) => {
+        const ua = getMeta(state.tab, a);
+        const ub = getMeta(state.tab, b);
+        if (ua.pinned !== ub.pinned) return ua.pinned ? -1 : 1;
+        if (ub.count !== ua.count) return ub.count - ua.count;
+        if (ub.lastUsed !== ua.lastUsed) return ub.lastUsed - ua.lastUsed;
+        return a.idx - b.idx;
+      });
+    }
+
+    function render() {
+      const rows = getSortedRows();
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+
+      for (const r of rows) {
+        const u = getMeta(state.tab, r);
+        const hasPdf = Boolean(u.pdf || r.pdf);
+        const card = document.createElement('div');
+        card.className = 'item';
+
+        const info = document.createElement('div');
+        info.style.flex = '1';
+        info.style.cursor = 'pointer';
+        const cityBadge = r.city ? `<span class="badge">${escapeHtml(r.city)}</span>` : '';
+        info.innerHTML = `
+          <div class="title">${escapeHtml(r.name)}</div>
+          <div class="sub">${cityBadge}${escapeHtml(r.address || r.note || '')} · 利用 ${u.count}回</div>
+        `;
+        info.addEventListener('click', () => bumpUsage(state.tab, r));
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = `pin-btn ${u.pinned ? 'pinned' : ''}`;
+        pinBtn.textContent = u.pinned ? '★' : '☆';
+        pinBtn.title = 'ピン留め';
+        pinBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePin(state.tab, r);
+        });
+
+        const pdfBtn = document.createElement('button');
+        pdfBtn.type = 'button';
+        pdfBtn.className = `pdf-btn ${hasPdf ? 'has-pdf' : ''}`;
+        pdfBtn.textContent = hasPdf ? 'PDF' : '+PDF';
+        pdfBtn.title = hasPdf ? 'PDFを開く / 編集' : 'PDFリンクを登録';
+        pdfBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handlePdf(state.tab, r);
+        });
+
+        const mapQuery = encodeURIComponent(`${r.name} ${r.address}`.trim());
+        const mapLink = document.createElement('a');
+        mapLink.className = 'map-link';
+        mapLink.href = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+        mapLink.target = '_blank';
+        mapLink.rel = 'noopener';
+        mapLink.textContent = '地図';
+        mapLink.addEventListener('click', () => bumpUsage(state.tab, r));
+
+        actions.append(pinBtn, pdfBtn, mapLink);
+        card.append(info, actions);
+        list.appendChild(card);
+      }
+
+      document.getElementById('countText').textContent = `${rows.length}件`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    document.getElementById('tabGenba').addEventListener('click', () => {
+      state.tab = 'genba';
+      document.getElementById('tabGenba').classList.add('active');
+      document.getElementById('tabWork').classList.remove('active');
+      updateCityOptions();
+      render();
+    });
+    document.getElementById('tabWork').addEventListener('click', () => {
+      state.tab = 'work';
+      document.getElementById('tabWork').classList.add('active');
+      document.getElementById('tabGenba').classList.remove('active');
+      updateCityOptions();
+      render();
+    });
+    document.getElementById('cityFilter').addEventListener('change', (e) => {
+      state.city = e.target.value;
+      render();
+    });
+    document.getElementById('sortMode').addEventListener('change', (e) => {
+      state.sortMode = e.target.value;
+      render();
+    });
+    document.getElementById('searchBox').addEventListener('input', (e) => {
+      state.query = e.target.value;
+      render();
+    });
+    document.getElementById('reloadBtn').addEventListener('click', () => loadAll(true));
+    document.getElementById('resetUsageBtn').addEventListener('click', () => {
+      if (!confirm('利用回数・ピン留め・手動登録したPDFリンクをリセットしますか？')) return;
+      state.meta = {};
+      saveMeta();
+      render();
+    });
+
+    const bindFile = (id, tab) => {
+      document.getElementById(id).addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        state.data[tab] = parseCsv(decodeCsvBuffer(await file.arrayBuffer()));
+        updateCityOptions();
+        render();
+      });
+    };
+    bindFile('genbaFile', 'genba');
+    bindFile('workFile', 'work');
+
+    loadAll(false);
   </script>
 </body>
 </html>
