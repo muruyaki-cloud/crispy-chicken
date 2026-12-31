@@ -31,7 +31,7 @@
       background: rgba(11, 17, 32, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px;
+      padding: 10px 12px;
     }
     .top-bar {
       display: flex;
@@ -39,15 +39,15 @@
       justify-content: space-between;
       gap: 8px;
     }
-    h1 { margin: 0; font-size: 20px; font-weight: 800; }
-    .top-actions { display: flex; gap: 8px; align-items: center; }
+    h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .top-actions { display: flex; gap: 6px; align-items: center; }
     button, label.btn, a.btn-link {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 14px;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
@@ -58,11 +58,11 @@
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 6px;
+      margin-top: 8px;
     }
     .tab-btn {
-      padding: 10px;
+      padding: 8px;
       font-weight: 700;
       background: transparent;
       border: 1px solid var(--accent);
@@ -74,128 +74,131 @@
     }
     .search-wrap {
       position: relative;
-      margin-top: 10px;
+      margin-top: 8px;
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
     input[type="search"], input[type="text"], input[type="password"], textarea, select {
       width: 100%;
       background: #0f172a;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 8px;
+      padding: 8px 10px;
       font-size: 14px;
     }
-    textarea { min-height: 76px; resize: vertical; }
+    textarea { min-height: 70px; resize: vertical; }
     .clear-x {
       position: absolute;
-      right: 10px;
+      right: 8px;
       top: 50%;
       transform: translateY(-50%);
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 18px;
-      padding: 4px 8px;
+      font-size: 16px;
+      padding: 2px 6px;
     }
     .sub-row {
       display: flex;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 6px;
+      margin-top: 6px;
       align-items: center;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
     }
-    .sub-row select { padding: 6px 8px; font-size: 12px; width: auto; }
+    .sub-row select { padding: 5px 6px; font-size: 12px; width: auto; }
     main {
       max-width: 720px;
       margin: 0 auto;
-      padding: 12px;
+      padding: 8px 10px 16px;
       display: grid;
-      gap: 12px;
+      gap: 8px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 6px;
     }
-    .card-head {
+    /* 1行目：名称・鉛筆・星 */
+    .row-title {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
     }
     .title-text {
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 800;
-      line-height: 1.35;
+      line-height: 1.3;
       word-break: break-word;
-    }
-    .icon-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-      align-items: center;
-      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
     }
     .icon-btn {
       background: transparent;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 15px;
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 13px;
+      line-height: 1.2;
+      flex-shrink: 0;
     }
     .pinned { color: var(--pin); border-color: var(--pin); }
-    .meta-line {
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--muted);
+    /* 2行目：市町村名・回数・LINE */
+    .row-meta {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
       align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      font-size: 11px;
+      color: var(--muted);
     }
     .badge-city {
-      display: inline-block;
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(56, 189, 248, 0.55);
       border-radius: 999px;
-      padding: 2px 10px;
-      font-size: 12px;
+      padding: 1px 8px;
+      font-size: 11px;
       font-weight: 700;
       color: #7dd3fc;
-      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .btn-grid {
-      margin-top: 12px;
+    .count-text { white-space: nowrap; flex-shrink: 0; }
+    .line-mini {
+      margin-left: auto;
+      background: var(--line);
+      color: #052e16;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    /* 3行目：マップを開いて・PDFを開く・付近の地図 */
+    .row-actions {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1.15fr 0.92fr 0.93fr;
+      gap: 6px;
     }
-    .btn-main {
+    .btn-map {
       background: var(--accent);
       color: #061326;
       border: none;
       font-weight: 800;
       text-align: center;
-      padding: 12px 10px;
-      border-radius: 10px;
+      padding: 8px 6px;
+      border-radius: 8px;
       text-decoration: none;
-      font-size: 14px;
-    }
-    .btn-line {
-      grid-column: 1 / -1;
-      background: var(--line);
-      color: #052e16;
-      border: none;
-      font-weight: 800;
-      text-align: center;
-      padding: 12px 10px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 15px;
+      font-size: 12px;
+      white-space: nowrap;
     }
     .btn-sub {
       background: #0f172a;
@@ -203,14 +206,15 @@
       border: 1px solid var(--border);
       font-weight: 700;
       text-align: center;
-      padding: 11px 8px;
-      border-radius: 10px;
+      padding: 8px 6px;
+      border-radius: 8px;
       text-decoration: none;
-      font-size: 13px;
+      font-size: 12px;
+      white-space: nowrap;
     }
     .btn-has { border-color: var(--ok); color: #86efac; }
     .btn-disabled {
-      opacity: 0.4;
+      opacity: 0.38;
       pointer-events: none;
       cursor: not-allowed;
       background: #0f172a !important;
@@ -226,7 +230,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 50;
     }
     .backdrop.open { display: flex; }
@@ -235,55 +239,39 @@
       max-width: 520px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 14px;
       max-height: 92vh;
       overflow: auto;
     }
-    .modal h2 { margin: 0 0 12px; font-size: 17px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .inline-up { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+    .modal h2 { margin: 0 0 10px; font-size: 16px; }
+    .field { margin-bottom: 8px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .inline-up { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+    .modal-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
     .btn-primary { background: var(--accent); color: #061326; border: none; font-weight: 800; }
     .btn-delete {
       width: 100%;
-      margin-top: 18px;
+      margin-top: 14px;
       background: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
       border: 1px solid var(--danger);
       font-weight: 800;
-      padding: 12px;
+      padding: 10px;
     }
-    .gear-stack { display: grid; gap: 8px; }
-    .gear-note { font-size: 12px; color: var(--muted); line-height: 1.4; }
-
+    .gear-stack { display: grid; gap: 6px; }
+    .gear-note { font-size: 11px; color: var(--muted); line-height: 1.4; }
     .gallery-stage {
       background: #0f172a;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px;
+      border-radius: 10px;
+      padding: 6px;
       text-align: center;
     }
-    .gallery-stage img {
-      max-width: 100%;
-      max-height: 55vh;
-      border-radius: 8px;
-      object-fit: contain;
-    }
-    .gallery-thumbs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      margin-top: 8px;
-      padding-bottom: 4px;
-    }
-    .thumb-btn { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
-    .thumb-btn.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.18);
-      color: var(--accent);
-    }
+    .gallery-stage img { max-width: 100%; max-height: 55vh; border-radius: 6px; object-fit: contain; }
+    .gallery-thumbs { display: flex; gap: 6px; overflow-x: auto; margin-top: 6px; }
+    .thumb-btn { padding: 5px 8px; font-size: 11px; white-space: nowrap; }
+    .thumb-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.18); color: var(--accent); }
   </style>
 </head>
 <body>
@@ -321,13 +309,12 @@
 
   <main id="list"></main>
 
-  <!-- 付近の地図ギャラリー -->
   <div id="galleryModal" class="backdrop">
     <div class="modal">
       <h2 id="galleryTitle">付近の地図</h2>
       <div class="gallery-stage">
         <img id="galleryImg" alt="付近の地図" />
-        <div id="galleryFallback" class="gear-note" style="display:none; padding:16px;">
+        <div id="galleryFallback" class="gear-note" style="display:none; padding:14px;">
           プレビューを表示できない形式または権限です。「Driveで開く」から確認してください。
         </div>
       </div>
@@ -341,695 +328,7 @@
     </div>
   </div>
 
-  <!-- 歯車メニュー（0000） -->
   <div id="gearModal" class="backdrop">
     <div class="modal">
       <div id="gearLockView">
-        <h2>管理メニュー（パスコード）</h2>
-        <div class="field">
-          <label for="pinInput">4桁パスコードを入力</label>
-          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="0000" />
-        </div>
-        <div class="modal-actions">
-          <button type="button" data-close="gearModal">閉じる</button>
-          <button id="unlockBtn" class="btn-primary" type="button">解除</button>
-        </div>
-      </div>
-
-      <div id="gearPanelView" style="display:none;">
-        <h2>CSV・共有フォルダー管理</h2>
-        <div class="gear-stack">
-          <label class="btn">map_data.csv を手動で読み込む<input id="csvFile" class="hidden-input" type="file" accept=".csv" /></label>
-          <a class="btn-link" href="https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=drive_link" target="_blank" rel="noopener">共有フォルダーを開く（PDF / 付近の画像）</a>
-          <button id="exportCsvBtn" type="button">編集・追加込みで map_data.csv を書き出し</button>
-          <button id="restoreDeletedBtn" type="button">削除した項目を復元</button>
-          <button id="resetUsageBtn" type="button">利用履歴・ピンをリセット</button>
-          <div class="gear-note">
-            ※F列（付近の地図）は「|」または改行区切りで複数URLを登録できます。
-          </div>
-        </div>
-        <div class="modal-actions">
-          <button id="lockBtn" type="button">ロック</button>
-          <button type="button" data-close="gearModal">閉じる</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 追加モーダル -->
-  <div id="addModal" class="backdrop">
-    <div class="modal">
-      <h2>1件追加登録</h2>
-      <div class="field">
-        <label for="addCat">区分（A列）</label>
-        <select id="addCat">
-          <option value="現場">現場</option>
-          <option value="work">work</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="addName">名称（B列）</label>
-        <input id="addName" type="text" placeholder="例：〇〇センター" />
-      </div>
-      <div class="field">
-        <label for="addCity">市町村（C列）</label>
-        <input id="addCity" type="text" placeholder="例：長岡京市" />
-      </div>
-      <div class="field">
-        <label for="addMapUrl">地図URL（D列）</label>
-        <input id="addMapUrl" type="text" placeholder="https://maps.google.com/..." />
-      </div>
-      <div class="field">
-        <label for="addPdf">PDF URL（E列）</label>
-        <input id="addPdf" type="text" placeholder="https://drive.google.com/..." />
-      </div>
-      <div class="field">
-        <label for="addNearMap">付近の画像URL（F列・1行1件または | 区切り）</label>
-        <textarea id="addNearMap" placeholder="https://drive.google.com/file/d/.../view"></textarea>
-      </div>
-      <div class="modal-actions">
-        <button type="button" data-close="addModal">キャンセル</button>
-        <button id="saveAddBtn" class="btn-primary" type="button">追加保存</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 個別編集モーダル -->
-  <div id="editModal" class="backdrop">
-    <div class="modal">
-      <h2>個別編集</h2>
-      <div class="field">
-        <label for="editName">名称（B列）</label>
-        <input id="editName" type="text" />
-      </div>
-      <div class="field">
-        <label for="editCity">市町村（C列）</label>
-        <input id="editCity" type="text" />
-      </div>
-      <div class="field">
-        <label for="editMapUrl">地図URL（D列）</label>
-        <input id="editMapUrl" type="text" placeholder="https://maps.google.com/..." />
-      </div>
-      <div class="field">
-        <label for="editPdf">PDF URL（E列）</label>
-        <input id="editPdf" type="text" placeholder="https://drive.google.com/..." />
-        <div class="inline-up">
-          <label class="btn">PDF選択<input id="editPdfFile" class="hidden-input" type="file" accept="application/pdf,.pdf" /></label>
-          <a class="btn-link" href="https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=drive_link" target="_blank" rel="noopener">共有フォルダへ</a>
-        </div>
-      </div>
-      <div class="field">
-        <label for="editNearMap">付近の画像URL（F列・1行1件または | 区切り）</label>
-        <textarea id="editNearMap" placeholder="https://drive.google.com/file/d/.../view"></textarea>
-        <div class="inline-up">
-          <label class="btn">画像を追加選択（複数可）<input id="editNearFiles" class="hidden-input" type="file" accept="image/*" multiple /></label>
-          <a class="btn-link" href="https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=drive_link" target="_blank" rel="noopener">共有フォルダへ</a>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" data-close="editModal">キャンセル</button>
-        <button id="saveEditBtn" class="btn-primary" type="button">保存</button>
-      </div>
-      <button id="deleteItemBtn" class="btn-delete" type="button">Delete</button>
-    </div>
-  </div>
-
-  <script>
-    const PASSCODE = '0000';
-    const STORAGE_KEY = 'center_pwa_v7_map_data';
-    const CSV_FILE = './map_data.csv';
-    const SHARED_FOLDER_URL = 'https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=drive_link';
-
-    let state = {
-      tab: '現場',
-      city: '',
-      sortMode: 'usage',
-      query: '',
-      unlocked: false,
-      editing: null,
-      rows: [],
-      customRows: [],
-      store: {},
-      gallery: { title: '', urls: [], index: 0 }
-    };
-
-    (() => {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        state.customRows = Array.isArray(raw._customRows) ? raw._customRows : [];
-        state.store = raw._entries && typeof raw._entries === 'object' ? raw._entries : {};
-      } catch {
-        state.customRows = [];
-        state.store = {};
-      }
-    })();
-
-    function saveStore() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        _entries: state.store,
-        _customRows: state.customRows
-      }));
-    }
-
-    function splitMultiUrls(raw) {
-      return String(raw || '').split(/\r?\n|\|/).map(s => s.trim()).filter(Boolean);
-    }
-
-    function extractDriveId(url) {
-      const m1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-      if (m1) return m1[1];
-      const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (m2) return m2[1];
-      return '';
-    }
-
-    function toDrivePreviewUrl(url) {
-      const id = extractDriveId(url);
-      return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1600` : url;
-    }
-
-    function normalizeLink(val) {
-      const v = String(val || '').trim();
-      if (!v) return '';
-      return /^https?:\/\//i.test(v) ? v : SHARED_FOLDER_URL;
-    }
-
-    function rowId(row) {
-      return `${row.origCat}::${row.origName}::${row.idx}`;
-    }
-
-    function getEntry(row) {
-      return state.store[rowId(row)] || { count: 0, pinned: false, lastUsed: 0, deleted: false, override: null };
-    }
-
-    function getEffectiveRow(row) {
-      const e = getEntry(row);
-      const ov = e.override || {};
-      return {
-        ...row,
-        name: ov.name ?? row.name,
-        city: ov.city ?? row.city,
-        mapUrl: ov.mapUrl ?? row.mapUrl,
-        pdf: ov.pdf ?? row.pdf,
-        nearMap: ov.nearMap ?? row.nearMap
-      };
-    }
-
-    function allRows() {
-      return [...state.rows, ...state.customRows];
-    }
-
-    function bumpUsage(row) {
-      const e = getEntry(row);
-      e.count += 1;
-      e.lastUsed = Date.now();
-      state.store[rowId(row)] = e;
-      saveStore();
-      render();
-    }
-
-    function togglePin(row) {
-      const e = getEntry(row);
-      e.pinned = !e.pinned;
-      state.store[rowId(row)] = e;
-      saveStore();
-      render();
-    }
-
-    function decodeCsvBuffer(buf) {
-      const utf8 = new TextDecoder('utf-8').decode(buf);
-      if (!utf8.includes('\uFFFD')) return utf8;
-      return new TextDecoder('shift-jis').decode(buf);
-    }
-
-    function parseCsv(text) {
-      const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(Boolean);
-      if (!lines.length) return [];
-      const splitLine = (line) => {
-        const out = [];
-        let cur = '', inQ = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
-            else inQ = !inQ;
-          } else if (ch === ',' && !inQ) {
-            out.push(cur.trim()); cur = '';
-          } else cur += ch;
-        }
-        out.push(cur.trim());
-        return out;
-      };
-      const firstCols = splitLine(lines[0]).map(c => c.replace(/^\uFEFF/, ''));
-      const isHeader = ['区分', '名称', '市町村', '地図', 'pdf', '付近'].some(k =>
-        firstCols.join(' ').toLowerCase().includes(k)
-      );
-      const bodyLines = isHeader ? lines.slice(1) : lines;
-      return bodyLines.map((line, idx) => {
-        const cols = splitLine(line);
-        const rawCat = (cols[0] || '').trim().toLowerCase();
-        const category = rawCat.includes('work') ? 'work' : '現場';
-        const name = (cols[1] || '').trim();
-        const city = (cols[2] || '').trim();
-        const mapUrl = (cols[3] || '').trim();
-        const pdf = (cols[4] || '').trim();
-        const nearMap = (cols[5] || '').trim();
-        return { idx, origCat: category, origName: name, category, name, city, mapUrl, pdf, nearMap };
-      }).filter(r => r.name);
-    }
-
-    async function loadCsv(force = false) {
-      const statusEl = document.getElementById('statusText');
-      try {
-        const url = `${CSV_FILE}${force ? `?t=${Date.now()}` : ''}`;
-        const res = await fetch(url, { cache: force ? 'reload' : 'default' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        state.rows = parseCsv(decodeCsvBuffer(await res.arrayBuffer()));
-        statusEl.textContent = `map_data.csv (${allRows().length}件)`;
-      } catch {
-        statusEl.textContent = `読込失敗 (追加${state.customRows.length}件)`;
-      }
-      updateCityOptions();
-      render();
-    }
-
-    function updateCityOptions() {
-      const sel = document.getElementById('cityFilter');
-      const cities = [...new Set(
-        allRows()
-          .filter(r => r.category === state.tab && !getEntry(r).deleted)
-          .map(r => getEffectiveRow(r).city)
-          .filter(Boolean)
-      )].sort((a, b) => a.localeCompare(b, 'ja'));
-      const prev = state.city;
-      sel.innerHTML = '<option value="">全市町村</option>';
-      for (const c of cities) {
-        const opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        sel.appendChild(opt);
-      }
-      sel.value = cities.includes(prev) ? prev : (state.city = '', '');
-    }
-
-    function getFilteredRows() {
-      const q = state.query.trim().toLowerCase();
-      const list = allRows()
-        .filter(r => r.category === state.tab && !getEntry(r).deleted)
-        .map(r => ({ base: r, row: getEffectiveRow(r), entry: getEntry(r) }))
-        .filter(({ row }) => {
-          if (state.city && row.city !== state.city) return false;
-          if (!q) return true;
-          return `${row.name} ${row.city}`.toLowerCase().includes(q);
-        });
-      if (state.sortMode === 'csv') return list.sort((a, b) => a.base.idx - b.base.idx);
-      return list.sort((a, b) => {
-        if (a.entry.pinned !== b.entry.pinned) return a.entry.pinned ? -1 : 1;
-        if (b.entry.count !== a.entry.count) return b.entry.count - a.entry.count;
-        if (b.entry.lastUsed !== a.entry.lastUsed) return b.entry.lastUsed - a.entry.lastUsed;
-        return a.base.idx - b.base.idx;
-      });
-    }
-
-    function buildLineShareText(row) {
-      const mapHref = row.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${row.name} ${row.city}`.trim())}`;
-      const appHref = `${location.origin}${location.pathname}?tab=${encodeURIComponent(row.category)}&q=${encodeURIComponent(row.name)}`;
-      const nearUrls = splitMultiUrls(row.nearMap).map(normalizeLink).filter(Boolean);
-      const pdfHref = normalizeLink(row.pdf);
-
-      const lines = [
-        `【${row.category}】${row.name}`,
-        row.city ? `市町村：${row.city}` : '',
-        `マップ：${mapHref}`,
-        pdfHref ? `PDF：${pdfHref}` : '',
-        nearUrls.length ? `付近の地図：${nearUrls.join('\n')}` : '',
-        `アプリ：${appHref}`
-      ].filter(Boolean);
-
-      return lines.join('\n');
-    }
-
-    function openGallery(title, urls, baseRow) {
-      state.gallery = { title, urls, index: 0 };
-      renderGallery();
-      document.getElementById('galleryModal').classList.add('open');
-      if (baseRow) bumpUsage(baseRow);
-    }
-
-    function renderGallery() {
-      const { title, urls, index } = state.gallery;
-      const curUrl = normalizeLink(urls[index] || '');
-      document.getElementById('galleryTitle').textContent = `${title}（${index + 1} / ${urls.length}）`;
-      const img = document.getElementById('galleryImg');
-      const fallback = document.getElementById('galleryFallback');
-      img.style.display = 'block';
-      fallback.style.display = 'none';
-      img.onerror = () => {
-        img.style.display = 'none';
-        fallback.style.display = 'block';
-      };
-      img.src = toDrivePreviewUrl(curUrl);
-      document.getElementById('openDriveImgBtn').href = curUrl || SHARED_FOLDER_URL;
-
-      const thumbs = document.getElementById('galleryThumbs');
-      thumbs.innerHTML = '';
-      urls.forEach((_, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `thumb-btn ${i === index ? 'active' : ''}`;
-        b.textContent = `画像${i + 1}`;
-        b.addEventListener('click', () => {
-          state.gallery.index = i;
-          renderGallery();
-        });
-        thumbs.appendChild(b);
-      });
-    }
-
-    function render() {
-      const listEl = document.getElementById('list');
-      listEl.innerHTML = '';
-      for (const { base, row, entry } of getFilteredRows()) {
-        const card = document.createElement('div');
-        card.className = 'card';
-
-        const head = document.createElement('div');
-        head.className = 'card-head';
-
-        const titleText = document.createElement('div');
-        titleText.className = 'title-text';
-        titleText.textContent = row.name;
-        head.appendChild(titleText);
-
-        const iconRow = document.createElement('div');
-        iconRow.className = 'icon-row';
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'icon-btn';
-        editBtn.textContent = '✏';
-        editBtn.addEventListener('click', () => openEdit(base, row));
-
-        const pinBtn = document.createElement('button');
-        pinBtn.type = 'button';
-        pinBtn.className = `icon-btn ${entry.pinned ? 'pinned' : ''}`;
-        pinBtn.textContent = entry.pinned ? '★' : '☆';
-        pinBtn.addEventListener('click', () => togglePin(base));
-
-        iconRow.append(editBtn, pinBtn);
-
-        const meta = document.createElement('div');
-        meta.className = 'meta-line';
-        if (row.city) {
-          const cityBadge = document.createElement('button');
-          cityBadge.type = 'button';
-          cityBadge.className = 'badge-city';
-          cityBadge.textContent = row.city;
-          cityBadge.addEventListener('click', () => {
-            state.city = row.city;
-            document.getElementById('cityFilter').value = row.city;
-            render();
-          });
-          meta.appendChild(cityBadge);
-        }
-        const cSpan = document.createElement('span');
-        cSpan.textContent = `利用 ${entry.count}回`;
-        meta.appendChild(cSpan);
-
-        const grid = document.createElement('div');
-        grid.className = 'btn-grid';
-
-        const mapHref = row.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${row.name} ${row.city}`.trim())}`;
-        const mapLink = document.createElement('a');
-        mapLink.className = 'btn-main';
-        mapLink.href = mapHref;
-        mapLink.target = '_blank';
-        mapLink.rel = 'noopener';
-        mapLink.textContent = 'マップを開いて';
-        mapLink.addEventListener('click', () => bumpUsage(base));
-
-        const nearUrls = splitMultiUrls(row.nearMap);
-        const nearBtn = document.createElement('button');
-        nearBtn.type = 'button';
-        nearBtn.className = `btn-sub ${nearUrls.length ? 'btn-has' : 'btn-disabled'}`;
-        nearBtn.textContent = nearUrls.length > 1 ? `付近の地図 (${nearUrls.length})` : '付近の地図';
-        if (!nearUrls.length) {
-          nearBtn.disabled = true;
-        } else if (nearUrls.length === 1) {
-          nearBtn.addEventListener('click', () => {
-            bumpUsage(base);
-            window.open(normalizeLink(nearUrls[0]), '_blank', 'noopener');
-          });
-        } else {
-          nearBtn.addEventListener('click', () => openGallery(row.name, nearUrls, base));
-        }
-
-        const lineBtn = document.createElement('a');
-        lineBtn.className = 'btn-line';
-        lineBtn.href = `https://line.me/R/share?text=${encodeURIComponent(buildLineShareText(row))}`;
-        lineBtn.target = '_blank';
-        lineBtn.rel = 'noopener';
-        lineBtn.textContent = 'LINEで教える';
-        lineBtn.addEventListener('click', () => bumpUsage(base));
-
-        const pdfHref = normalizeLink(row.pdf);
-        const pdfLink = document.createElement('a');
-        pdfLink.className = `btn-sub ${pdfHref ? 'btn-has' : 'btn-disabled'}`;
-        pdfLink.style.gridColumn = '1 / -1';
-        pdfLink.textContent = 'PDFを開く';
-        if (pdfHref) {
-          pdfLink.href = pdfHref;
-          pdfLink.target = '_blank';
-          pdfLink.rel = 'noopener';
-          pdfLink.addEventListener('click', () => bumpUsage(base));
-        } else {
-          pdfLink.setAttribute('aria-disabled', 'true');
-          pdfLink.tabIndex = -1;
-        }
-
-        grid.append(mapLink, nearBtn, lineBtn, pdfLink);
-        card.append(head, iconRow, meta, grid);
-        listEl.appendChild(card);
-      }
-    }
-
-    function applyUrlParams() {
-      const params = new URLSearchParams(location.search);
-      const tab = params.get('tab');
-      const q = params.get('q');
-      if (tab === 'work' || tab === '現場') {
-        state.tab = tab;
-        document.getElementById('tabGenba').classList.toggle('active', tab === '現場');
-        document.getElementById('tabWork').classList.toggle('active', tab === 'work');
-      }
-      if (q) {
-        state.query = q;
-        document.getElementById('searchBox').value = q;
-      }
-    }
-
-    function openEdit(base, row) {
-      state.editing = base;
-      document.getElementById('editName').value = row.name;
-      document.getElementById('editCity').value = row.city;
-      document.getElementById('editMapUrl').value = row.mapUrl;
-      document.getElementById('editPdf').value = row.pdf;
-      document.getElementById('editNearMap').value = splitMultiUrls(row.nearMap).join('\n');
-      document.getElementById('editModal').classList.add('open');
-    }
-
-    document.getElementById('editPdfFile').addEventListener('change', (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      if (!document.getElementById('editPdf').value.trim()) {
-        document.getElementById('editPdf').value = SHARED_FOLDER_URL;
-      }
-      alert(`PDF「${f.name}」を選択しました。共有フォルダへアップロード後、URLを貼り付けて保存してください。`);
-    });
-
-    document.getElementById('editNearFiles').addEventListener('change', (e) => {
-      const files = [...(e.target.files || [])];
-      if (!files.length) return;
-      const ta = document.getElementById('editNearMap');
-      const cur = splitMultiUrls(ta.value);
-      for (const _ of files) cur.push(SHARED_FOLDER_URL);
-      ta.value = cur.join('\n');
-      alert(`${files.length}枚の画像を選択しました。共有フォルダへアップロード後、各行を共有URLに差し替えて保存してください。`);
-    });
-
-    document.getElementById('saveEditBtn').addEventListener('click', () => {
-      if (!state.editing) return;
-      const e = getEntry(state.editing);
-      e.override = {
-        name: document.getElementById('editName').value.trim(),
-        city: document.getElementById('editCity').value.trim(),
-        mapUrl: document.getElementById('editMapUrl').value.trim(),
-        pdf: document.getElementById('editPdf').value.trim(),
-        nearMap: splitMultiUrls(document.getElementById('editNearMap').value).join('|')
-      };
-      state.store[rowId(state.editing)] = e;
-      saveStore();
-      document.getElementById('editModal').classList.remove('open');
-      updateCityOptions();
-      render();
-    });
-
-    document.getElementById('deleteItemBtn').addEventListener('click', () => {
-      if (!state.editing) return;
-      if (!confirm('この項目を削除しますか？')) return;
-      const e = getEntry(state.editing);
-      e.deleted = true;
-      state.store[rowId(state.editing)] = e;
-      saveStore();
-      document.getElementById('editModal').classList.remove('open');
-      updateCityOptions();
-      render();
-    });
-
-    document.getElementById('addBtn').addEventListener('click', () => {
-      document.getElementById('addCat').value = state.tab;
-      ['addName', 'addCity', 'addMapUrl', 'addPdf', 'addNearMap'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
-      document.getElementById('addModal').classList.add('open');
-    });
-
-    document.getElementById('saveAddBtn').addEventListener('click', () => {
-      const name = document.getElementById('addName').value.trim();
-      if (!name) return alert('名称を入力してください');
-      const category = document.getElementById('addCat').value;
-      state.customRows.push({
-        idx: 100000 + state.customRows.length,
-        origCat: category,
-        origName: name,
-        category,
-        name,
-        city: document.getElementById('addCity').value.trim(),
-        mapUrl: document.getElementById('addMapUrl').value.trim(),
-        pdf: document.getElementById('addPdf').value.trim(),
-        nearMap: splitMultiUrls(document.getElementById('addNearMap').value).join('|')
-      });
-      saveStore();
-      state.tab = category;
-      document.getElementById('tabGenba').classList.toggle('active', category === '現場');
-      document.getElementById('tabWork').classList.toggle('active', category === 'work');
-      document.getElementById('addModal').classList.remove('open');
-      updateCityOptions();
-      render();
-    });
-
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const header = ['区分', '名称', '市町村', '地図URL', 'PDF', '付近の地図'].map(esc).join(',');
-      const lines = allRows()
-        .filter(r => !getEntry(r).deleted)
-        .map(r => {
-          const row = getEffectiveRow(r);
-          return [row.category, row.name, row.city, row.mapUrl, row.pdf, splitMultiUrls(row.nearMap).join('|')].map(esc).join(',');
-        });
-      const blob = new Blob(['\uFEFF' + [header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'map_data.csv';
-      a.click();
-    });
-
-    document.getElementById('prevImgBtn').addEventListener('click', () => {
-      const n = state.gallery.urls.length;
-      if (!n) return;
-      state.gallery.index = (state.gallery.index - 1 + n) % n;
-      renderGallery();
-    });
-    document.getElementById('nextImgBtn').addEventListener('click', () => {
-      const n = state.gallery.urls.length;
-      if (!n) return;
-      state.gallery.index = (state.gallery.index + 1) % n;
-      renderGallery();
-    });
-
-    function syncGearView() {
-      document.getElementById('gearLockView').style.display = state.unlocked ? 'none' : 'block';
-      document.getElementById('gearPanelView').style.display = state.unlocked ? 'block' : 'none';
-      if (!state.unlocked) document.getElementById('pinInput').value = '';
-    }
-    document.getElementById('gearBtn').addEventListener('click', () => {
-      syncGearView();
-      document.getElementById('gearModal').classList.add('open');
-    });
-    document.getElementById('unlockBtn').addEventListener('click', () => {
-      if (document.getElementById('pinInput').value === PASSCODE) {
-        state.unlocked = true;
-        syncGearView();
-      } else {
-        alert('パスコードが違います');
-      }
-    });
-    document.getElementById('lockBtn').addEventListener('click', () => {
-      state.unlocked = false;
-      syncGearView();
-    });
-    document.querySelectorAll('[data-close]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.getElementById(btn.dataset.close).classList.remove('open');
-      });
-    });
-    document.getElementById('restoreDeletedBtn').addEventListener('click', () => {
-      Object.values(state.store).forEach(v => { v.deleted = false; });
-      saveStore();
-      updateCityOptions();
-      render();
-    });
-    document.getElementById('resetUsageBtn').addEventListener('click', () => {
-      if (!confirm('利用回数とピン留めをリセットしますか？')) return;
-      Object.values(state.store).forEach(v => { v.count = 0; v.pinned = false; v.lastUsed = 0; });
-      saveStore();
-      render();
-    });
-
-    document.getElementById('tabGenba').addEventListener('click', () => {
-      state.tab = '現場';
-      document.getElementById('tabGenba').classList.add('active');
-      document.getElementById('tabWork').classList.remove('active');
-      updateCityOptions();
-      render();
-    });
-    document.getElementById('tabWork').addEventListener('click', () => {
-      state.tab = 'work';
-      document.getElementById('tabWork').classList.add('active');
-      document.getElementById('tabGenba').classList.remove('active');
-      updateCityOptions();
-      render();
-    });
-    document.getElementById('cityFilter').addEventListener('change', (e) => {
-      state.city = e.target.value;
-      render();
-    });
-    document.getElementById('sortMode').addEventListener('change', (e) => {
-      state.sortMode = e.target.value;
-      render();
-    });
-    document.getElementById('searchBox').addEventListener('input', (e) => {
-      state.query = e.target.value;
-      render();
-    });
-    document.getElementById('clearSearchBtn').addEventListener('click', () => {
-      state.query = '';
-      document.getElementById('searchBox').value = '';
-      render();
-    });
-    document.getElementById('reloadBtn').addEventListener('click', () => loadCsv(true));
-    document.getElementById('csvFile').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      state.rows = parseCsv(decodeCsvBuffer(await file.arrayBuffer()));
-      document.getElementById('statusText').textContent = `手動読込 (${allRows().length}件)`;
-      updateCityOptions();
-      render();
-      document.getElementById('gearModal').classList.remove('open');
-    });
-
-    applyUrlParams();
-    loadCsv(false);
-  </script>
-</body>
-</html>
+        <h2>管理メニュー（パスコード）
