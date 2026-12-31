@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>現場・work 検索PWA</title>
+  <title>センター検索 PWA</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #0b1120;
+      --card: #162238;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --border: #283a58;
+      --danger: #ef4444;
+      --ok: #22c55e;
       --pin: #facc15;
-      --pdf: #34d399;
-      --border: #334155;
     }
     * { box-sizing: border-box; }
     body {
@@ -25,138 +26,295 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 10;
-      background: rgba(15, 23, 42, 0.95);
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 12px;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input[type="search"], select, button, label.btn, a.btn-link {
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 800; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    button, label.btn, a.btn-link {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-radius: 10px;
+      padding: 8px 12px;
       font-size: 14px;
+      cursor: pointer;
       text-decoration: none;
     }
-    input[type="search"] { flex: 1; min-width: 160px; }
-    button, label.btn, a.btn-link { cursor: pointer; }
-    button.active {
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 700;
-      border-color: var(--accent);
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
     }
-    a.drive-btn {
-      background: var(--pdf);
-      color: #0f172a;
+    .tab-btn {
+      padding: 10px;
       font-weight: 700;
-      border-color: var(--pdf);
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--text);
     }
-    .meta {
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .search-wrap {
+      position: relative;
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+    input[type="search"], input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .clear-x {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      padding: 4px 8px;
+    }
+    .sub-row {
+      display: flex;
+      gap: 8px;
       margin-top: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sub-row select { padding: 6px 8px; font-size: 12px; width: auto; }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 15px;
+    }
+    .pinned { color: var(--pin); border-color: var(--pin); }
+    .meta-line {
+      margin-top: 6px;
       font-size: 12px;
       color: var(--muted);
       display: flex;
-      justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
     }
-    main {
-      padding: 12px;
+    .btn-grid {
+      margin-top: 12px;
       display: grid;
-      gap: 10px;
-      max-width: 900px;
-      margin: 0 auto;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
     }
-    .item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .title { font-weight: 700; font-size: 15px; }
-    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-    .badge {
-      display: inline-block;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 11px;
-      color: var(--accent);
-      margin-right: 6px;
-    }
-    .actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-    .pin-btn {
-      background: transparent;
-      border-color: var(--border);
-      font-size: 16px;
-      padding: 6px 8px;
-    }
-    .pin-btn.pinned { color: var(--pin); border-color: var(--pin); }
-    .pdf-btn {
-      background: transparent;
-      border-color: var(--border);
-      color: var(--muted);
-      font-size: 12px;
-      padding: 7px 8px;
-    }
-    .pdf-btn.has-pdf {
-      color: #0f172a;
-      background: var(--pdf);
-      border-color: var(--pdf);
-      font-weight: 700;
-    }
-    .map-link {
-      text-decoration: none;
+    .btn-main {
       background: var(--accent);
-      color: #0f172a;
+      color: #061326;
+      border: none;
+      font-weight: 800;
+      text-align: center;
+      padding: 11px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    .btn-sub {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
       font-weight: 700;
-      padding: 7px 10px;
-      border-radius: 8px;
+      text-align: center;
+      padding: 11px 8px;
+      border-radius: 10px;
+      text-decoration: none;
       font-size: 13px;
     }
+    .btn-pdf.has { border-color: var(--ok); color: #86efac; }
     .hidden-input { display: none; }
+
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      max-height: 90vh;
+      overflow: auto;
+    }
+    .modal h2 { margin: 0 0 12px; font-size: 17px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    .btn-primary { background: var(--accent); color: #061326; border: none; font-weight: 800; }
+    .btn-delete {
+      width: 100%;
+      margin-top: 18px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid var(--danger);
+      font-weight: 800;
+      padding: 12px;
+    }
+    .gear-stack { display: grid; gap: 8px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="row">
-      <button id="tabGenba" class="active" type="button">現場</button>
-      <button id="tabWork" type="button">work</button>
-      <select id="cityFilter" aria-label="市町村で絞り込み">
+    <div class="top-bar">
+      <h1>センター検索</h1>
+      <div class="top-actions">
+        <button id="reloadBtn" type="button">再読込</button>
+        <button id="gearBtn" type="button" aria-label="設定">⚙</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button id="tabGenba" class="tab-btn active" type="button">現場</button>
+      <button id="tabWork" class="tab-btn" type="button">work</button>
+    </div>
+
+    <div class="search-wrap">
+      <input id="searchBox" type="search" placeholder="名称・市町村・メモで検索..." />
+      <button id="clearSearchBtn" class="clear-x" type="button" aria-label="検索クリア">×</button>
+    </div>
+
+    <div class="sub-row">
+      <select id="cityFilter" aria-label="市町村">
         <option value="">全市町村</option>
       </select>
       <select id="sortMode" aria-label="並び順">
         <option value="usage">よく使う順（★優先）</option>
         <option value="csv">CSV順</option>
       </select>
-      <a class="btn-link drive-btn" href="https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=sharing" target="_blank" rel="noopener">PDFフォルダ</a>
-    </div>
-    <div class="row" style="margin-top:8px;">
-      <input id="searchBox" type="search" placeholder="センター・現場名・住所・市町村で検索..." />
-      <button id="reloadBtn" type="button">再読込</button>
-      <label class="btn">現場CSV<input id="genbaFile" class="hidden-input" type="file" accept=".csv" /></label>
-      <label class="btn">work CSV<input id="workFile" class="hidden-input" type="file" accept=".csv" /></label>
-      <button id="resetUsageBtn" type="button">履歴クリア</button>
-    </div>
-    <div class="meta">
-      <span id="statusText">読み込み待機中...</span>
-      <span id="countText">0件</span>
+      <span id="statusText" style="margin-left:auto;">読込中...</span>
     </div>
   </header>
+
   <main id="list"></main>
 
+  <!-- 歯車メニュー（パスワード0000で解除） -->
+  <div id="gearModal" class="backdrop">
+    <div class="modal">
+      <div id="gearLockView">
+        <h2>管理メニュー（パスコード）</h2>
+        <div class="field">
+          <label for="pinInput">4桁パスコードを入力</label>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="0000" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" data-close="gearModal">閉じる</button>
+          <button id="unlockBtn" class="btn-primary" type="button">解除</button>
+        </div>
+      </div>
+
+      <div id="gearPanelView" style="display:none;">
+        <h2>CSV・共有管理</h2>
+        <div class="gear-stack">
+          <label class="btn">現場CSVを読み込む<input id="genbaFile" class="hidden-input" type="file" accept=".csv" /></label>
+          <label class="btn">work CSVを読み込む<input id="workFile" class="hidden-input" type="file" accept=".csv" /></label>
+          <a class="btn-link" href="https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=sharing" target="_blank" rel="noopener">PDF共有フォルダを開く</a>
+          <button id="restoreDeletedBtn" type="button">削除した項目を復元</button>
+          <button id="resetUsageBtn" type="button">利用履歴・ピンをリセット</button>
+        </div>
+        <div class="modal-actions">
+          <button id="lockBtn" type="button">ロック</button>
+          <button type="button" data-close="gearModal">閉じる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 個別編集モーダル（最下部にDelete） -->
+  <div id="editModal" class="backdrop">
+    <div class="modal">
+      <h2>個別編集</h2>
+      <div class="field">
+        <label for="editName">名称</label>
+        <input id="editName" type="text" />
+      </div>
+      <div class="field">
+        <label for="editCity">市町村</label>
+        <input id="editCity" type="text" />
+      </div>
+      <div class="field">
+        <label for="editAddress">住所</label>
+        <input id="editAddress" type="text" />
+      </div>
+      <div class="field">
+        <label for="editNote">メモ</label>
+        <textarea id="editNote" rows="2"></textarea>
+      </div>
+      <div class="field">
+        <label for="editPdf">PDF共有URL</label>
+        <input id="editPdf" type="text" placeholder="https://drive.google.com/..." />
+      </div>
+      <div class="modal-actions">
+        <button type="button" data-close="editModal">キャンセル</button>
+        <button id="saveEditBtn" class="btn-primary" type="button">保存</button>
+      </div>
+      <button id="deleteItemBtn" class="btn-delete" type="button">Delete</button>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'pwa_state_v2';
-    const PDF_FOLDER_URL = 'https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=sharing';
+    const PASSCODE = '0000';
+    const STORAGE_KEY = 'center_pwa_v3';
     const FILES = {
       genba: './現場_整理済み.csv',
       work: './work_formatted.csv'
@@ -167,71 +325,67 @@
       city: '',
       sortMode: 'usage',
       query: '',
+      unlocked: false,
+      editing: null,
       data: { genba: [], work: [] },
-      meta: loadMeta()
+      store: loadStore()
     };
 
-    function loadMeta() {
+    function loadStore() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       } catch {
         return {};
       }
     }
-
-    function saveMeta() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.meta));
+    function saveStore() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.store));
     }
 
-    function itemKey(tab, row) {
-      return `${tab}::${row.name}::${row.address}`;
+    function rowId(tab, row) {
+      return `${tab}::${row.origName}::${row.origAddress}::${row.idx}`;
     }
 
-    function getMeta(tab, row) {
-      return state.meta[itemKey(tab, row)] || { count: 0, pinned: false, lastUsed: 0, pdf: '' };
+    function getEntry(tab, row) {
+      const id = rowId(tab, row);
+      return state.store[id] || {
+        count: 0,
+        pinned: false,
+        lastUsed: 0,
+        deleted: false,
+        override: null
+      };
+    }
+
+    function getEffectiveRow(tab, row) {
+      const e = getEntry(tab, row);
+      const ov = e.override || {};
+      return {
+        ...row,
+        name: ov.name ?? row.name,
+        city: ov.city ?? row.city,
+        address: ov.address ?? row.address,
+        note: ov.note ?? row.note,
+        pdf: ov.pdf ?? row.pdf
+      };
     }
 
     function bumpUsage(tab, row) {
-      const k = itemKey(tab, row);
-      const cur = getMeta(tab, row);
-      cur.count += 1;
-      cur.lastUsed = Date.now();
-      state.meta[k] = cur;
-      saveMeta();
+      const id = rowId(tab, row);
+      const e = getEntry(tab, row);
+      e.count += 1;
+      e.lastUsed = Date.now();
+      state.store[id] = e;
+      saveStore();
       render();
     }
 
     function togglePin(tab, row) {
-      const k = itemKey(tab, row);
-      const cur = getMeta(tab, row);
-      cur.pinned = !cur.pinned;
-      state.meta[k] = cur;
-      saveMeta();
-      render();
-    }
-
-    function handlePdf(tab, row) {
-      const k = itemKey(tab, row);
-      const cur = getMeta(tab, row);
-      const currentUrl = cur.pdf || row.pdf || '';
-
-      if (currentUrl) {
-        const openIt = confirm(`登録済みPDFを開きますか？\n（キャンセルを押すとURLの編集・削除ができます）`);
-        if (openIt) {
-          bumpUsage(tab, row);
-          window.open(currentUrl, '_blank', 'noopener');
-          return;
-        }
-      }
-
-      const input = prompt(
-        `「${row.name}」に紐づけるPDFのURLを入力してください\n（空欄で削除 / フォルダを開くには右上の「PDFフォルダ」を使用）`,
-        currentUrl
-      );
-      if (input === null) return;
-      cur.pdf = input.trim();
-      state.meta[k] = cur;
-      saveMeta();
+      const id = rowId(tab, row);
+      const e = getEntry(tab, row);
+      e.pinned = !e.pinned;
+      state.store[id] = e;
+      saveStore();
       render();
     }
 
@@ -251,7 +405,7 @@
 
     function parseCsv(text) {
       const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(Boolean);
-      if (lines.length === 0) return [];
+      if (!lines.length) return [];
       const splitLine = (line) => {
         const out = [];
         let cur = '', inQ = false;
@@ -282,13 +436,31 @@
         const city = (cityIdx >= 0 && cols[cityIdx]) ? cols[cityIdx] : extractCity(address);
         const note = noteIdx >= 0 ? (cols[noteIdx] || '') : '';
         const pdf = pdfIdx >= 0 ? (cols[pdfIdx] || '') : '';
-        return { idx, name, address, city, note, pdf };
+        return { idx, origName: name, origAddress: address, name, address, city, note, pdf };
       });
+    }
+
+    async function fetchCsv(tab, force = false) {
+      const url = `${FILES[tab]}${force ? `?t=${Date.now()}` : ''}`;
+      const res = await fetch(url, { cache: force ? 'reload' : 'default' });
+      if (!res.ok) throw new Error(tab);
+      state.data[tab] = parseCsv(decodeCsvBuffer(await res.arrayBuffer()));
+    }
+
+    async function loadAll(force = false) {
+      const res = await Promise.allSettled([fetchCsv('genba', force), fetchCsv('work', force)]);
+      const ok = res.filter(r => r.status === 'fulfilled').length;
+      document.getElementById('statusText').textContent = ok === 2 ? '同期済' : `読込 ${ok}/2`;
+      updateCityOptions();
+      render();
     }
 
     function updateCityOptions() {
       const sel = document.getElementById('cityFilter');
-      const cities = [...new Set(state.data[state.tab].map(r => r.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja'));
+      const rows = state.data[state.tab]
+        .filter(r => !getEntry(state.tab, r).deleted)
+        .map(r => getEffectiveRow(state.tab, r));
+      const cities = [...new Set(rows.map(r => r.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja'));
       const prev = state.city;
       sel.innerHTML = '<option value="">全市町村</option>';
       for (const c of cities) {
@@ -297,115 +469,211 @@
         opt.textContent = c;
         sel.appendChild(opt);
       }
-      if (cities.includes(prev)) sel.value = prev;
-      else {
-        state.city = '';
-        sel.value = '';
-      }
+      sel.value = cities.includes(prev) ? prev : (state.city = '', '');
     }
 
-    async function fetchCsv(tab, force = false) {
-      const url = `${FILES[tab]}${force ? `?t=${Date.now()}` : ''}`;
-      const res = await fetch(url, { cache: force ? 'reload' : 'default' });
-      if (!res.ok) throw new Error(`${tab} HTTP ${res.status}`);
-      const buf = await res.arrayBuffer();
-      state.data[tab] = parseCsv(decodeCsvBuffer(buf));
-    }
-
-    async function loadAll(force = false) {
-      const results = await Promise.allSettled([fetchCsv('genba', force), fetchCsv('work', force)]);
-      const okCount = results.filter(r => r.status === 'fulfilled').length;
-      document.getElementById('statusText').textContent =
-        okCount === 2 ? '2CSV 同期済み' : `一部読込 (${okCount}/2)`;
-      updateCityOptions();
-      render();
-    }
-
-    function getSortedRows() {
+    function getRows() {
       const q = state.query.trim().toLowerCase();
-      const rows = state.data[state.tab].filter(r => {
-        if (state.city && r.city !== state.city) return false;
-        if (!q) return true;
-        return `${r.name} ${r.address} ${r.city} ${r.note}`.toLowerCase().includes(q);
-      });
+      const rows = state.data[state.tab]
+        .filter(r => !getEntry(state.tab, r).deleted)
+        .map(r => ({ base: r, row: getEffectiveRow(state.tab, r), entry: getEntry(state.tab, r) }))
+        .filter(({ row }) => {
+          if (state.city && row.city !== state.city) return false;
+          if (!q) return true;
+          return `${row.name} ${row.address} ${row.city} ${row.note}`.toLowerCase().includes(q);
+        });
+
       if (state.sortMode === 'csv') {
-        return [...rows].sort((a, b) => a.idx - b.idx);
+        return rows.sort((a, b) => a.base.idx - b.base.idx);
       }
-      return [...rows].sort((a, b) => {
-        const ua = getMeta(state.tab, a);
-        const ub = getMeta(state.tab, b);
-        if (ua.pinned !== ub.pinned) return ua.pinned ? -1 : 1;
-        if (ub.count !== ua.count) return ub.count - ua.count;
-        if (ub.lastUsed !== ua.lastUsed) return ub.lastUsed - ua.lastUsed;
-        return a.idx - b.idx;
+      return rows.sort((a, b) => {
+        if (a.entry.pinned !== b.entry.pinned) return a.entry.pinned ? -1 : 1;
+        if (b.entry.count !== a.entry.count) return b.entry.count - a.entry.count;
+        if (b.entry.lastUsed !== a.entry.lastUsed) return b.entry.lastUsed - a.entry.lastUsed;
+        return a.base.idx - b.base.idx;
       });
     }
 
     function render() {
-      const rows = getSortedRows();
       const list = document.getElementById('list');
       list.innerHTML = '';
+      const items = getRows();
 
-      for (const r of rows) {
-        const u = getMeta(state.tab, r);
-        const hasPdf = Boolean(u.pdf || r.pdf);
+      for (const { base, row, entry } of items) {
         const card = document.createElement('div');
-        card.className = 'item';
+        card.className = 'card';
 
-        const info = document.createElement('div');
-        info.style.flex = '1';
-        info.style.cursor = 'pointer';
-        const cityBadge = r.city ? `<span class="badge">${escapeHtml(r.city)}</span>` : '';
-        info.innerHTML = `
-          <div class="title">${escapeHtml(r.name)}</div>
-          <div class="sub">${cityBadge}${escapeHtml(r.address || r.note || '')} · 利用 ${u.count}回</div>
-        `;
-        info.addEventListener('click', () => bumpUsage(state.tab, r));
+        const head = document.createElement('div');
+        head.className = 'card-head';
 
-        const actions = document.createElement('div');
-        actions.className = 'actions';
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'title-wrap';
+        titleWrap.textContent = row.name;
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'icon-btn';
+        editBtn.textContent = '✏';
+        editBtn.title = '編集・削除';
+        editBtn.addEventListener('click', () => openEdit(base, row));
 
         const pinBtn = document.createElement('button');
         pinBtn.type = 'button';
-        pinBtn.className = `pin-btn ${u.pinned ? 'pinned' : ''}`;
-        pinBtn.textContent = u.pinned ? '★' : '☆';
+        pinBtn.className = `icon-btn ${entry.pinned ? 'pinned' : ''}`;
+        pinBtn.textContent = entry.pinned ? '★' : '☆';
         pinBtn.title = 'ピン留め';
-        pinBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          togglePin(state.tab, r);
-        });
+        pinBtn.addEventListener('click', () => togglePin(state.tab, base));
 
-        const pdfBtn = document.createElement('button');
-        pdfBtn.type = 'button';
-        pdfBtn.className = `pdf-btn ${hasPdf ? 'has-pdf' : ''}`;
-        pdfBtn.textContent = hasPdf ? 'PDF' : '+PDF';
-        pdfBtn.title = hasPdf ? 'PDFを開く / 編集' : 'PDFリンクを登録';
-        pdfBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          handlePdf(state.tab, r);
-        });
+        titleWrap.append(editBtn, pinBtn);
+        head.appendChild(titleWrap);
 
-        const mapQuery = encodeURIComponent(`${r.name} ${r.address}`.trim());
+        const meta = document.createElement('div');
+        meta.className = 'meta-line';
+        const parts = [];
+        if (row.city) parts.push(row.city);
+        if (row.address) parts.push(row.address);
+        if (row.note) parts.push(row.note);
+        parts.push(`利用 ${entry.count}回`);
+        meta.textContent = parts.join(' · ');
+
+        const grid = document.createElement('div');
+        grid.className = 'btn-grid';
+
+        const mapQuery = encodeURIComponent(`${row.name} ${row.address}`.trim());
         const mapLink = document.createElement('a');
-        mapLink.className = 'map-link';
+        mapLink.className = 'btn-main';
         mapLink.href = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
         mapLink.target = '_blank';
         mapLink.rel = 'noopener';
-        mapLink.textContent = '地図';
-        mapLink.addEventListener('click', () => bumpUsage(state.tab, r));
+        mapLink.textContent = 'マップを開く';
+        mapLink.addEventListener('click', () => bumpUsage(state.tab, base));
 
-        actions.append(pinBtn, pdfBtn, mapLink);
-        card.append(info, actions);
+        const nearQuery = encodeURIComponent(`${row.address || row.city || row.name} 周辺`.trim());
+        const nearLink = document.createElement('a');
+        nearLink.className = 'btn-sub';
+        nearLink.href = `https://www.google.com/maps/search/?api=1&query=${nearQuery}`;
+        nearLink.target = '_blank';
+        nearLink.rel = 'noopener';
+        nearLink.textContent = '付近の地図';
+        nearLink.addEventListener('click', () => bumpUsage(state.tab, base));
+
+        const cityBtn = document.createElement('button');
+        cityBtn.type = 'button';
+        cityBtn.className = 'btn-sub';
+        cityBtn.textContent = row.city ? `市町村: ${row.city}` : '市町村';
+        cityBtn.addEventListener('click', () => {
+          state.city = row.city || '';
+          document.getElementById('cityFilter').value = state.city;
+          render();
+        });
+
+        const pdfLink = document.createElement('a');
+        pdfLink.className = `btn-sub btn-pdf ${row.pdf ? 'has' : ''}`;
+        pdfLink.textContent = row.pdf ? 'PDFを開く' : 'PDF未設定';
+        pdfLink.href = row.pdf || '#';
+        pdfLink.target = '_blank';
+        pdfLink.rel = 'noopener';
+        pdfLink.addEventListener('click', (e) => {
+          if (!row.pdf) {
+            e.preventDefault();
+            openEdit(base, row);
+            return;
+          }
+          bumpUsage(state.tab, base);
+        });
+
+        grid.append(mapLink, nearLink, cityBtn, pdfLink);
+        card.append(head, meta, grid);
         list.appendChild(card);
       }
-
-      document.getElementById('countText').textContent = `${rows.length}件`;
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    function openEdit(base, row) {
+      state.editing = base;
+      document.getElementById('editName').value = row.name;
+      document.getElementById('editCity').value = row.city;
+      document.getElementById('editAddress').value = row.address;
+      document.getElementById('editNote').value = row.note;
+      document.getElementById('editPdf').value = row.pdf;
+      document.getElementById('editModal').classList.add('open');
     }
 
+    document.getElementById('saveEditBtn').addEventListener('click', () => {
+      if (!state.editing) return;
+      const e = getEntry(state.tab, state.editing);
+      e.override = {
+        name: document.getElementById('editName').value.trim(),
+        city: document.getElementById('editCity').value.trim(),
+        address: document.getElementById('editAddress').value.trim(),
+        note: document.getElementById('editNote').value.trim(),
+        pdf: document.getElementById('editPdf').value.trim()
+      };
+      state.store[rowId(state.tab, state.editing)] = e;
+      saveStore();
+      document.getElementById('editModal').classList.remove('open');
+      updateCityOptions();
+      render();
+    });
+
+    document.getElementById('deleteItemBtn').addEventListener('click', () => {
+      if (!state.editing) return;
+      if (!confirm('この項目を削除しますか？')) return;
+      const e = getEntry(state.tab, state.editing);
+      e.deleted = true;
+      state.store[rowId(state.tab, state.editing)] = e;
+      saveStore();
+      document.getElementById('editModal').classList.remove('open');
+      updateCityOptions();
+      render();
+    });
+
+    // 歯車＆パスコード
+    function syncGearView() {
+      document.getElementById('gearLockView').style.display = state.unlocked ? 'none' : 'block';
+      document.getElementById('gearPanelView').style.display = state.unlocked ? 'block' : 'none';
+      if (!state.unlocked) document.getElementById('pinInput').value = '';
+    }
+
+    document.getElementById('gearBtn').addEventListener('click', () => {
+      syncGearView();
+      document.getElementById('gearModal').classList.add('open');
+    });
+
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      if (document.getElementById('pinInput').value === PASSCODE) {
+        state.unlocked = true;
+        syncGearView();
+      } else {
+        alert('パスコードが違います');
+      }
+    });
+
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      state.unlocked = false;
+      syncGearView();
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.remove('open');
+      });
+    });
+
+    document.getElementById('restoreDeletedBtn').addEventListener('click', () => {
+      Object.values(state.store).forEach(v => { v.deleted = false; });
+      saveStore();
+      updateCityOptions();
+      render();
+    });
+
+    document.getElementById('resetUsageBtn').addEventListener('click', () => {
+      if (!confirm('利用回数とピン留めをリセットしますか？')) return;
+      Object.values(state.store).forEach(v => { v.count = 0; v.pinned = false; v.lastUsed = 0; });
+      saveStore();
+      render();
+    });
+
+    // タブ・検索・フィルタ
     document.getElementById('tabGenba').addEventListener('click', () => {
       state.tab = 'genba';
       document.getElementById('tabGenba').classList.add('active');
@@ -432,13 +700,12 @@
       state.query = e.target.value;
       render();
     });
-    document.getElementById('reloadBtn').addEventListener('click', () => loadAll(true));
-    document.getElementById('resetUsageBtn').addEventListener('click', () => {
-      if (!confirm('利用回数・ピン留め・手動登録したPDFリンクをリセットしますか？')) return;
-      state.meta = {};
-      saveMeta();
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      state.query = '';
+      document.getElementById('searchBox').value = '';
       render();
     });
+    document.getElementById('reloadBtn').addEventListener('click', () => loadAll(true));
 
     const bindFile = (id, tab) => {
       document.getElementById(id).addEventListener('change', async (e) => {
@@ -447,6 +714,7 @@
         state.data[tab] = parseCsv(decodeCsvBuffer(await file.arrayBuffer()));
         updateCityOptions();
         render();
+        document.getElementById('gearModal').classList.remove('open');
       });
     };
     bindFile('genbaFile', 'genba');
