@@ -144,6 +144,16 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 11px;
+      color: var(--accent);
     }
     .btn-grid {
       margin-top: 12px;
@@ -160,6 +170,7 @@
       padding: 11px;
       border-radius: 10px;
       text-decoration: none;
+      font-size: 14px;
     }
     .btn-sub {
       background: #0f172a;
@@ -172,7 +183,18 @@
       text-decoration: none;
       font-size: 13px;
     }
-    .btn-pdf.has { border-color: var(--ok); color: #86efac; }
+    .btn-has {
+      border-color: var(--ok);
+      color: #86efac;
+    }
+    .btn-disabled {
+      opacity: 0.4;
+      pointer-events: none;
+      cursor: not-allowed;
+      background: #0f172a !important;
+      color: #64748b !important;
+      border-color: #1e293b !important;
+    }
     .hidden-input { display: none; }
 
     /* Modal */
@@ -212,6 +234,7 @@
       padding: 12px;
     }
     .gear-stack { display: grid; gap: 8px; }
+    .gear-note { font-size: 12px; color: var(--muted); line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -230,7 +253,7 @@
     </div>
 
     <div class="search-wrap">
-      <input id="searchBox" type="search" placeholder="名称・市町村・メモで検索..." />
+      <input id="searchBox" type="search" placeholder="名称・市町村で検索..." />
       <button id="clearSearchBtn" class="clear-x" type="button" aria-label="検索クリア">×</button>
     </div>
 
@@ -264,13 +287,15 @@
       </div>
 
       <div id="gearPanelView" style="display:none;">
-        <h2>CSV・共有管理</h2>
+        <h2>CSV・共有フォルダー管理</h2>
         <div class="gear-stack">
-          <label class="btn">現場CSVを読み込む<input id="genbaFile" class="hidden-input" type="file" accept=".csv" /></label>
-          <label class="btn">work CSVを読み込む<input id="workFile" class="hidden-input" type="file" accept=".csv" /></label>
-          <a class="btn-link" href="https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=sharing" target="_blank" rel="noopener">PDF共有フォルダを開く</a>
+          <label class="btn">map_data.csv を手動で読み込む<input id="csvFile" class="hidden-input" type="file" accept=".csv" /></label>
+          <a class="btn-link" href="https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=drive_link" target="_blank" rel="noopener">共有フォルダーを開く（CSV / PDF / 付近の地図）</a>
           <button id="restoreDeletedBtn" type="button">削除した項目を復元</button>
           <button id="resetUsageBtn" type="button">利用履歴・ピンをリセット</button>
+          <div class="gear-note">
+            ※E列（PDF）・F列（付近の地図）は共有フォルダーにアップロードしたファイルのURL（または共有リンク）を入れるとボタンが有効になります。未入力の項目はグレーアウト表示になります。
+          </div>
         </div>
         <div class="modal-actions">
           <button id="lockBtn" type="button">ロック</button>
@@ -285,24 +310,24 @@
     <div class="modal">
       <h2>個別編集</h2>
       <div class="field">
-        <label for="editName">名称</label>
+        <label for="editName">名称（B列）</label>
         <input id="editName" type="text" />
       </div>
       <div class="field">
-        <label for="editCity">市町村</label>
+        <label for="editCity">市町村（C列）</label>
         <input id="editCity" type="text" />
       </div>
       <div class="field">
-        <label for="editAddress">住所</label>
-        <input id="editAddress" type="text" />
+        <label for="editMapUrl">地図URL（D列）</label>
+        <input id="editMapUrl" type="text" placeholder="https://maps.google.com/..." />
       </div>
       <div class="field">
-        <label for="editNote">メモ</label>
-        <textarea id="editNote" rows="2"></textarea>
-      </div>
-      <div class="field">
-        <label for="editPdf">PDF共有URL</label>
+        <label for="editPdf">PDFの参照先URL（E列）</label>
         <input id="editPdf" type="text" placeholder="https://drive.google.com/..." />
+      </div>
+      <div class="field">
+        <label for="editNearMap">付近の地図の参照先URL（F列）</label>
+        <input id="editNearMap" type="text" placeholder="https://drive.google.com/..." />
       </div>
       <div class="modal-actions">
         <button type="button" data-close="editModal">キャンセル</button>
@@ -314,20 +339,18 @@
 
   <script>
     const PASSCODE = '0000';
-    const STORAGE_KEY = 'center_pwa_v3';
-    const FILES = {
-      genba: './現場_整理済み.csv',
-      work: './work_formatted.csv'
-    };
+    const STORAGE_KEY = 'center_pwa_v4_map_data';
+    const CSV_FILE = './map_data.csv';
+    const SHARED_FOLDER_URL = 'https://drive.google.com/drive/folders/1OFn95Tt3xeWb4V8J_p1F7jcKnwUncTSK?usp=drive_link';
 
     let state = {
-      tab: 'genba',
+      tab: '現場', // '現場' または 'work'
       city: '',
       sortMode: 'usage',
       query: '',
       unlocked: false,
       editing: null,
-      data: { genba: [], work: [] },
+      rows: [],
       store: loadStore()
     };
 
@@ -342,12 +365,12 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.store));
     }
 
-    function rowId(tab, row) {
-      return `${tab}::${row.origName}::${row.origAddress}::${row.idx}`;
+    function rowId(row) {
+      return `${row.origCat}::${row.origName}::${row.idx}`;
     }
 
-    function getEntry(tab, row) {
-      const id = rowId(tab, row);
+    function getEntry(row) {
+      const id = rowId(row);
       return state.store[id] || {
         count: 0,
         pinned: false,
@@ -357,22 +380,22 @@
       };
     }
 
-    function getEffectiveRow(tab, row) {
-      const e = getEntry(tab, row);
+    function getEffectiveRow(row) {
+      const e = getEntry(row);
       const ov = e.override || {};
       return {
         ...row,
         name: ov.name ?? row.name,
         city: ov.city ?? row.city,
-        address: ov.address ?? row.address,
-        note: ov.note ?? row.note,
-        pdf: ov.pdf ?? row.pdf
+        mapUrl: ov.mapUrl ?? row.mapUrl,
+        pdf: ov.pdf ?? row.pdf,
+        nearMap: ov.nearMap ?? row.nearMap
       };
     }
 
-    function bumpUsage(tab, row) {
-      const id = rowId(tab, row);
-      const e = getEntry(tab, row);
+    function bumpUsage(row) {
+      const id = rowId(row);
+      const e = getEntry(row);
       e.count += 1;
       e.lastUsed = Date.now();
       state.store[id] = e;
@@ -380,21 +403,13 @@
       render();
     }
 
-    function togglePin(tab, row) {
-      const id = rowId(tab, row);
-      const e = getEntry(tab, row);
+    function togglePin(row) {
+      const id = rowId(row);
+      const e = getEntry(row);
       e.pinned = !e.pinned;
       state.store[id] = e;
       saveStore();
       render();
-    }
-
-    function extractCity(address) {
-      if (!address) return '';
-      const cleaned = address.replace(/^〒?\d{3}-?\d{4}\s*/, '').trim();
-      const withoutPref = cleaned.replace(/^(北海道|青森県|岩手県|宮城県|秋田県|山形県|福島県|茨城県|栃木県|群馬県|埼玉県|千葉県|東京都|神奈川県|新潟県|富山県|石川県|福井県|山梨県|長野県|岐阜県|静岡県|愛知県|三重県|滋賀県|京都府|大阪府|兵庫県|奈良県|和歌山県|鳥取県|島根県|岡山県|広島県|山口県|徳島県|香川県|愛媛県|高知県|福岡県|佐賀県|長崎県|熊本県|大分県|宮崎県|鹿児島県|沖縄県)/, '');
-      const m = withoutPref.match(/^([^\s]+?郡[^\s]+?[町村]|[^\s]+?市[^\s]+?区|[^\s]+?[市区町村])/);
-      return m ? m[1] : '';
     }
 
     function decodeCsvBuffer(buf) {
@@ -406,6 +421,7 @@
     function parseCsv(text) {
       const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(Boolean);
       if (!lines.length) return [];
+
       const splitLine = (line) => {
         const out = [];
         let cur = '', inQ = false;
@@ -421,306 +437,6 @@
         out.push(cur.trim());
         return out;
       };
-      const headers = splitLine(lines[0]).map(h => h.replace(/^\uFEFF/, ''));
-      const findIdx = (cands) => headers.findIndex(h => cands.some(c => h.toLowerCase().includes(c)));
-      const nameIdx = Math.max(0, findIdx(['name', '名称', '現場', 'センター', 'title']));
-      const addrIdx = findIdx(['address', '住所', 'addr', '場所']);
-      const cityIdx = findIdx(['市町村', '市区町村', 'city', '自治体']);
-      const noteIdx = findIdx(['note', '備考', 'memo', '区分']);
-      const pdfIdx = findIdx(['pdf', '資料', 'drive', 'url']);
 
-      return lines.slice(1).map((line, idx) => {
-        const cols = splitLine(line);
-        const name = cols[nameIdx] || cols[0] || `項目${idx + 1}`;
-        const address = addrIdx >= 0 ? (cols[addrIdx] || '') : (cols[1] || '');
-        const city = (cityIdx >= 0 && cols[cityIdx]) ? cols[cityIdx] : extractCity(address);
-        const note = noteIdx >= 0 ? (cols[noteIdx] || '') : '';
-        const pdf = pdfIdx >= 0 ? (cols[pdfIdx] || '') : '';
-        return { idx, origName: name, origAddress: address, name, address, city, note, pdf };
-      });
-    }
-
-    async function fetchCsv(tab, force = false) {
-      const url = `${FILES[tab]}${force ? `?t=${Date.now()}` : ''}`;
-      const res = await fetch(url, { cache: force ? 'reload' : 'default' });
-      if (!res.ok) throw new Error(tab);
-      state.data[tab] = parseCsv(decodeCsvBuffer(await res.arrayBuffer()));
-    }
-
-    async function loadAll(force = false) {
-      const res = await Promise.allSettled([fetchCsv('genba', force), fetchCsv('work', force)]);
-      const ok = res.filter(r => r.status === 'fulfilled').length;
-      document.getElementById('statusText').textContent = ok === 2 ? '同期済' : `読込 ${ok}/2`;
-      updateCityOptions();
-      render();
-    }
-
-    function updateCityOptions() {
-      const sel = document.getElementById('cityFilter');
-      const rows = state.data[state.tab]
-        .filter(r => !getEntry(state.tab, r).deleted)
-        .map(r => getEffectiveRow(state.tab, r));
-      const cities = [...new Set(rows.map(r => r.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja'));
-      const prev = state.city;
-      sel.innerHTML = '<option value="">全市町村</option>';
-      for (const c of cities) {
-        const opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        sel.appendChild(opt);
-      }
-      sel.value = cities.includes(prev) ? prev : (state.city = '', '');
-    }
-
-    function getRows() {
-      const q = state.query.trim().toLowerCase();
-      const rows = state.data[state.tab]
-        .filter(r => !getEntry(state.tab, r).deleted)
-        .map(r => ({ base: r, row: getEffectiveRow(state.tab, r), entry: getEntry(state.tab, r) }))
-        .filter(({ row }) => {
-          if (state.city && row.city !== state.city) return false;
-          if (!q) return true;
-          return `${row.name} ${row.address} ${row.city} ${row.note}`.toLowerCase().includes(q);
-        });
-
-      if (state.sortMode === 'csv') {
-        return rows.sort((a, b) => a.base.idx - b.base.idx);
-      }
-      return rows.sort((a, b) => {
-        if (a.entry.pinned !== b.entry.pinned) return a.entry.pinned ? -1 : 1;
-        if (b.entry.count !== a.entry.count) return b.entry.count - a.entry.count;
-        if (b.entry.lastUsed !== a.entry.lastUsed) return b.entry.lastUsed - a.entry.lastUsed;
-        return a.base.idx - b.base.idx;
-      });
-    }
-
-    function render() {
-      const list = document.getElementById('list');
-      list.innerHTML = '';
-      const items = getRows();
-
-      for (const { base, row, entry } of items) {
-        const card = document.createElement('div');
-        card.className = 'card';
-
-        const head = document.createElement('div');
-        head.className = 'card-head';
-
-        const titleWrap = document.createElement('div');
-        titleWrap.className = 'title-wrap';
-        titleWrap.textContent = row.name;
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'icon-btn';
-        editBtn.textContent = '✏';
-        editBtn.title = '編集・削除';
-        editBtn.addEventListener('click', () => openEdit(base, row));
-
-        const pinBtn = document.createElement('button');
-        pinBtn.type = 'button';
-        pinBtn.className = `icon-btn ${entry.pinned ? 'pinned' : ''}`;
-        pinBtn.textContent = entry.pinned ? '★' : '☆';
-        pinBtn.title = 'ピン留め';
-        pinBtn.addEventListener('click', () => togglePin(state.tab, base));
-
-        titleWrap.append(editBtn, pinBtn);
-        head.appendChild(titleWrap);
-
-        const meta = document.createElement('div');
-        meta.className = 'meta-line';
-        const parts = [];
-        if (row.city) parts.push(row.city);
-        if (row.address) parts.push(row.address);
-        if (row.note) parts.push(row.note);
-        parts.push(`利用 ${entry.count}回`);
-        meta.textContent = parts.join(' · ');
-
-        const grid = document.createElement('div');
-        grid.className = 'btn-grid';
-
-        const mapQuery = encodeURIComponent(`${row.name} ${row.address}`.trim());
-        const mapLink = document.createElement('a');
-        mapLink.className = 'btn-main';
-        mapLink.href = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
-        mapLink.target = '_blank';
-        mapLink.rel = 'noopener';
-        mapLink.textContent = 'マップを開く';
-        mapLink.addEventListener('click', () => bumpUsage(state.tab, base));
-
-        const nearQuery = encodeURIComponent(`${row.address || row.city || row.name} 周辺`.trim());
-        const nearLink = document.createElement('a');
-        nearLink.className = 'btn-sub';
-        nearLink.href = `https://www.google.com/maps/search/?api=1&query=${nearQuery}`;
-        nearLink.target = '_blank';
-        nearLink.rel = 'noopener';
-        nearLink.textContent = '付近の地図';
-        nearLink.addEventListener('click', () => bumpUsage(state.tab, base));
-
-        const cityBtn = document.createElement('button');
-        cityBtn.type = 'button';
-        cityBtn.className = 'btn-sub';
-        cityBtn.textContent = row.city ? `市町村: ${row.city}` : '市町村';
-        cityBtn.addEventListener('click', () => {
-          state.city = row.city || '';
-          document.getElementById('cityFilter').value = state.city;
-          render();
-        });
-
-        const pdfLink = document.createElement('a');
-        pdfLink.className = `btn-sub btn-pdf ${row.pdf ? 'has' : ''}`;
-        pdfLink.textContent = row.pdf ? 'PDFを開く' : 'PDF未設定';
-        pdfLink.href = row.pdf || '#';
-        pdfLink.target = '_blank';
-        pdfLink.rel = 'noopener';
-        pdfLink.addEventListener('click', (e) => {
-          if (!row.pdf) {
-            e.preventDefault();
-            openEdit(base, row);
-            return;
-          }
-          bumpUsage(state.tab, base);
-        });
-
-        grid.append(mapLink, nearLink, cityBtn, pdfLink);
-        card.append(head, meta, grid);
-        list.appendChild(card);
-      }
-    }
-
-    function openEdit(base, row) {
-      state.editing = base;
-      document.getElementById('editName').value = row.name;
-      document.getElementById('editCity').value = row.city;
-      document.getElementById('editAddress').value = row.address;
-      document.getElementById('editNote').value = row.note;
-      document.getElementById('editPdf').value = row.pdf;
-      document.getElementById('editModal').classList.add('open');
-    }
-
-    document.getElementById('saveEditBtn').addEventListener('click', () => {
-      if (!state.editing) return;
-      const e = getEntry(state.tab, state.editing);
-      e.override = {
-        name: document.getElementById('editName').value.trim(),
-        city: document.getElementById('editCity').value.trim(),
-        address: document.getElementById('editAddress').value.trim(),
-        note: document.getElementById('editNote').value.trim(),
-        pdf: document.getElementById('editPdf').value.trim()
-      };
-      state.store[rowId(state.tab, state.editing)] = e;
-      saveStore();
-      document.getElementById('editModal').classList.remove('open');
-      updateCityOptions();
-      render();
-    });
-
-    document.getElementById('deleteItemBtn').addEventListener('click', () => {
-      if (!state.editing) return;
-      if (!confirm('この項目を削除しますか？')) return;
-      const e = getEntry(state.tab, state.editing);
-      e.deleted = true;
-      state.store[rowId(state.tab, state.editing)] = e;
-      saveStore();
-      document.getElementById('editModal').classList.remove('open');
-      updateCityOptions();
-      render();
-    });
-
-    // 歯車＆パスコード
-    function syncGearView() {
-      document.getElementById('gearLockView').style.display = state.unlocked ? 'none' : 'block';
-      document.getElementById('gearPanelView').style.display = state.unlocked ? 'block' : 'none';
-      if (!state.unlocked) document.getElementById('pinInput').value = '';
-    }
-
-    document.getElementById('gearBtn').addEventListener('click', () => {
-      syncGearView();
-      document.getElementById('gearModal').classList.add('open');
-    });
-
-    document.getElementById('unlockBtn').addEventListener('click', () => {
-      if (document.getElementById('pinInput').value === PASSCODE) {
-        state.unlocked = true;
-        syncGearView();
-      } else {
-        alert('パスコードが違います');
-      }
-    });
-
-    document.getElementById('lockBtn').addEventListener('click', () => {
-      state.unlocked = false;
-      syncGearView();
-    });
-
-    document.querySelectorAll('[data-close]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.getElementById(btn.dataset.close).classList.remove('open');
-      });
-    });
-
-    document.getElementById('restoreDeletedBtn').addEventListener('click', () => {
-      Object.values(state.store).forEach(v => { v.deleted = false; });
-      saveStore();
-      updateCityOptions();
-      render();
-    });
-
-    document.getElementById('resetUsageBtn').addEventListener('click', () => {
-      if (!confirm('利用回数とピン留めをリセットしますか？')) return;
-      Object.values(state.store).forEach(v => { v.count = 0; v.pinned = false; v.lastUsed = 0; });
-      saveStore();
-      render();
-    });
-
-    // タブ・検索・フィルタ
-    document.getElementById('tabGenba').addEventListener('click', () => {
-      state.tab = 'genba';
-      document.getElementById('tabGenba').classList.add('active');
-      document.getElementById('tabWork').classList.remove('active');
-      updateCityOptions();
-      render();
-    });
-    document.getElementById('tabWork').addEventListener('click', () => {
-      state.tab = 'work';
-      document.getElementById('tabWork').classList.add('active');
-      document.getElementById('tabGenba').classList.remove('active');
-      updateCityOptions();
-      render();
-    });
-    document.getElementById('cityFilter').addEventListener('change', (e) => {
-      state.city = e.target.value;
-      render();
-    });
-    document.getElementById('sortMode').addEventListener('change', (e) => {
-      state.sortMode = e.target.value;
-      render();
-    });
-    document.getElementById('searchBox').addEventListener('input', (e) => {
-      state.query = e.target.value;
-      render();
-    });
-    document.getElementById('clearSearchBtn').addEventListener('click', () => {
-      state.query = '';
-      document.getElementById('searchBox').value = '';
-      render();
-    });
-    document.getElementById('reloadBtn').addEventListener('click', () => loadAll(true));
-
-    const bindFile = (id, tab) => {
-      document.getElementById(id).addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        state.data[tab] = parseCsv(decodeCsvBuffer(await file.arrayBuffer()));
-        updateCityOptions();
-        render();
-        document.getElementById('gearModal').classList.remove('open');
-      });
-    };
-    bindFile('genbaFile', 'genba');
-    bindFile('workFile', 'work');
-
-    loadAll(false);
-  </script>
-</body>
-</html>
+      // A:区分, B:名称, C:市町村, D:地図URL, E:PDFの参照先, F:付近の地図の参照先
+      const firstCols = splitLine(lines[0]).map(c => c.replace(/^\uFEFF/,
