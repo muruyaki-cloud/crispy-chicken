@@ -69,14 +69,15 @@
     .hidden-input { display: none; }
     .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
     .backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; max-height: 92vh; overflow: auto; }
+    .modal { width: 100%; max-width: 540px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; max-height: 92vh; overflow: auto; }
     .modal h2 { margin: 0 0 10px; font-size: 16px; }
-    .modal h3 { margin: 12px 0 6px; font-size: 13px; color: var(--accent); }
+    .modal h3 { margin: 14px 0 6px; font-size: 13px; color: var(--accent); }
     .field { margin-bottom: 8px; }
     .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .inline-up { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
     .modal-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
     .btn-primary { background: var(--accent); color: #061326; border: none; font-weight: 800; }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid var(--danger); font-weight: 700; }
     .btn-delete { width: 100%; margin-top: 14px; background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid var(--danger); font-weight: 800; padding: 10px; }
     .gear-stack { display: grid; gap: 6px; }
     .gear-note { font-size: 11px; color: var(--muted); line-height: 1.4; }
@@ -86,6 +87,9 @@
     .thumb-btn { padding: 5px 8px; font-size: 11px; white-space: nowrap; }
     .thumb-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.18); color: var(--accent); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .file-list { max-height: 200px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: #0f172a; padding: 6px; display: grid; gap: 4px; margin-top: 6px; }
+    .file-item { display: flex; align-items: center; gap: 6px; font-size: 12px; word-break: break-all; }
+    .file-item input { width: auto; }
   </style>
 </head>
 <body>
@@ -148,22 +152,38 @@
         <div class="gear-stack">
           <label class="btn">map_data.csv を手動で読み込む<input id="csvFile" class="hidden-input" type="file" accept=".csv" /></label>
           <button id="exportCsvBtn" type="button">編集・追加込みで map_data.csv を書き出し</button>
+          <button id="pushCsvBtn" class="btn-primary" type="button">今の内容で GitHub の map_data.csv を即時上書き</button>
           <button id="restoreDeletedBtn" type="button">削除した項目を復元</button>
           <button id="resetUsageBtn" type="button">利用履歴・ピンをリセット</button>
         </div>
 
-        <h3>GitHub Contents API（files/pdf・files/near 直置き）</h3>
+        <h3>GitHub Contents API 設定</h3>
         <div class="grid-2">
-          <div class="field"><label for="ghOwner">Owner</label><input id="ghOwner" type="text" placeholder="例：your-id" /></div>
+          <div class="field"><label for="ghOwner">Owner</label><input id="ghOwner" type="text" placeholder="muruyaki-cloud" /></div>
           <div class="field"><label for="ghRepo">Repo</label><input id="ghRepo" type="text" value="crispy-chicken" /></div>
         </div>
         <div class="grid-2">
           <div class="field"><label for="ghBranch">Branch</label><input id="ghBranch" type="text" value="main" /></div>
           <div class="field"><label for="ghToken">Fine-grained PAT（Contents R/W）</label><input id="ghToken" type="password" placeholder="github_pat_..." /></div>
         </div>
-        <div class="gear-note">※トークンはこの端末の localStorage に保存されます。</div>
+        <label class="file-item"><input id="ghAutoCsv" type="checkbox" checked /> 追加・編集・削除の保存時に map_data.csv を GitHub へ自動コミット</label>
         <div class="modal-actions">
           <button id="saveGhBtn" class="btn-primary" type="button">GitHub設定を保存</button>
+        </div>
+
+        <h3>GitHubファイル管理（重複・不要ファイル削除）</h3>
+        <div class="inline-up">
+          <select id="manageFolder" style="width:auto;">
+            <option value="files/near">files/near（付近の地図）</option>
+            <option value="files/pdf">files/pdf（PDF）</option>
+          </select>
+          <button id="loadGhFilesBtn" type="button">一覧を取得</button>
+          <button id="deleteGhFilesBtn" class="btn-danger" type="button">選択を削除</button>
+        </div>
+        <div id="ghFilesStatus" class="gear-note" style="margin-top:4px;"></div>
+        <div id="ghFileList" class="file-list"></div>
+
+        <div class="modal-actions">
           <button id="lockBtn" type="button">ロック</button>
           <button type="button" data-close="gearModal">閉じる</button>
         </div>
@@ -180,7 +200,8 @@
       <div class="field"><label for="addMapUrl">地図URL（D列）</label><input id="addMapUrl" type="text" /></div>
       <div class="field"><label for="addPdf">PDFパス/URL（E列）</label><input id="addPdf" type="text" placeholder="./files/pdf/sample.pdf" /></div>
       <div class="field"><label for="addNearMap">付近の画像パス/URL（F列・1行1件または | 区切り）</label><textarea id="addNearMap" placeholder="./files/near/sample_1.jpg"></textarea></div>
-      <div class="modal-actions"><button type="button" data-close="addModal">キャンセル</button><button id="saveAddBtn" class="btn-primary" type="button">追加保存</button></div>
+      <div id="addSyncStatus" class="gear-note"></div>
+      <div class="modal-actions"><button type="button" data-close="addModal">キャンセル</button><button id="saveAddBtn" class="btn-primary" type="button">追加保存（自動反映）</button></div>
     </div>
   </div>
 
@@ -208,8 +229,9 @@
           <span id="nearUpStatus" class="gear-note"></span>
         </div>
       </div>
-      <div class="modal-actions"><button type="button" data-close="editModal">キャンセル</button><button id="saveEditBtn" class="btn-primary" type="button">保存</button></div>
-      <button id="deleteItemBtn" class="btn-delete" type="button">Delete</button>
+      <div id="editSyncStatus" class="gear-note"></div>
+      <div class="modal-actions"><button type="button" data-close="editModal">キャンセル</button><button id="saveEditBtn" class="btn-primary" type="button">保存（自動反映）</button></div>
+      <button id="deleteItemBtn" class="btn-delete" type="button">Delete（CSVからも削除）</button>
     </div>
   </div>
 
@@ -223,7 +245,7 @@
     window.addEventListener('unhandledrejection', e => showErr(e.reason?.message || String(e.reason)));
 
     const PASSCODE = '0000';
-    const STORAGE_KEY = 'center_pwa_v12_gh_files';
+    const STORAGE_KEY = 'center_pwa_v13_auto_csv';
     const GH_CFG_KEY = 'center_pwa_gh_config';
     const CSV_FILE = './map_data.csv';
 
@@ -231,7 +253,7 @@
       tab: '現場', city: '', sortMode: 'usage', query: '',
       unlocked: false, editing: null, rows: [], customRows: [], store: {},
       gallery: { title: '', urls: [], index: 0 },
-      gh: { owner: '', repo: 'crispy-chicken', branch: 'main', token: '' }
+      gh: { owner: '', repo: 'crispy-chicken', branch: 'main', token: '', autoCsv: true }
     };
 
     try {
@@ -247,7 +269,8 @@
 
     const saveStore = () => localStorage.setItem(STORAGE_KEY, JSON.stringify({ _entries: state.store, _customRows: state.customRows }));
     const saveGhCfg = () => localStorage.setItem(GH_CFG_KEY, JSON.stringify(state.gh));
-    const splitMultiUrls = raw => String(raw || '').split(/\r?\n|\|/).map(s => s.trim()).filter(Boolean);
+    const hasGhCfg = () => Boolean(state.gh.owner && state.gh.repo && state.gh.token);
+    const splitMultiUrls = raw => [...new Set(String(raw || '').split(/\r?\n|\|/).map(s => s.trim()).filter(Boolean))];
     const isRelativePath = val => {
       const v = String(val || '').trim();
       return v.startsWith('./') || v.startsWith('files/') || v.startsWith('/crispy-chicken/files/');
@@ -283,30 +306,41 @@
       });
     }
 
-    async function getExistingSha(owner, repo, repoPath, branch, token) {
-      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(branch)}`;
+    function textToBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function getExistingFileInfo(repoPath) {
+      const { owner, repo, branch, token } = state.gh;
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeRepoPath(repoPath)}?ref=${encodeURIComponent(branch || 'main')}`;
       const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
       });
-      if (!res.ok) return '';
-      const data = await res.json().catch(() => ({}));
-      return data.sha || '';
+      if (!res.ok) return null;
+      return res.json().catch(() => null);
     }
 
     async function uploadFileToGitHub(folder, file) {
+      if (!hasGhCfg()) throw new Error('管理メニュー（⚙→0000）で GitHub Owner / Repo / PAT を保存してください');
       const { owner, repo, branch, token } = state.gh;
-      if (!owner || !repo || !token) {
-        throw new Error('管理メニュー（⚙→0000）で GitHub Owner / Repo / PAT を先に保存してください');
-      }
       const refBranch = branch || 'main';
-      const safeName = `${Date.now()}_${sanitizeFileName(file.name)}`;
+      const safeName = sanitizeFileName(file.name);
       const repoPath = `${folder}/${safeName}`;
-      const content = await fileToBase64(file);
-      const sha = await getExistingSha(owner, repo, repoPath, refBranch, token);
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeRepoPath(repoPath)}`;
 
+      // 重複チェック（同名ファイルが既にあれば既存パス再利用 or 上書き確認）
+      const existing = await getExistingFileInfo(repoPath);
+      if (existing?.sha) {
+        const overwrite = confirm(`同じファイル名が既に存在します:\n${repoPath}\n\nOK = 上書き / キャンセル = 既存ファイルを再利用（二重保存しない）`);
+        if (!overwrite) return `./${repoPath}`;
+      }
+
+      const content = await fileToBase64(file);
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeRepoPath(repoPath)}`;
       const body = { message: `Upload ${repoPath}`, content, branch: refBranch };
-      if (sha) body.sha = sha;
+      if (existing?.sha) body.sha = existing.sha;
 
       const res = await fetch(apiUrl, {
         method: 'PUT',
@@ -322,6 +356,41 @@
         throw new Error(errJson.message || `GitHub API HTTP ${res.status}`);
       }
       return `./${repoPath}`;
+    }
+
+    function buildCsvString() {
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['区分', '名称', '市町村', '地図URL', 'PDF', '付近の地図'].map(esc).join(',');
+      const lines = allRows().filter(r => !getEntry(r).deleted).map(r => {
+        const row = getEffectiveRow(r);
+        return [row.category, row.name, row.city, row.mapUrl, row.pdf, splitMultiUrls(row.nearMap).join('|')].map(esc).join(',');
+      });
+      return '\uFEFF' + [header, ...lines].join('\n');
+    }
+
+    async function pushCsvToGitHub(reason = 'Update map_data.csv') {
+      if (!hasGhCfg()) throw new Error('GitHub設定が未保存です（⚙→0000）');
+      const { owner, repo, branch, token } = state.gh;
+      const refBranch = branch || 'main';
+      const repoPath = 'map_data.csv';
+      const existing = await getExistingFileInfo(repoPath);
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeRepoPath(repoPath)}`;
+      const body = { message: reason, content: textToBase64Utf8(buildCsvString()), branch: refBranch };
+      if (existing?.sha) body.sha = existing.sha;
+
+      const res = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.message || `CSV上書き失敗 HTTP ${res.status}`);
+      }
     }
 
     const rowId = row => `${row.origCat}::${row.origName}::${row.idx}`;
@@ -503,6 +572,7 @@
       document.getElementById('editNearFiles').value = '';
       document.getElementById('pdfUpStatus').textContent = '';
       document.getElementById('nearUpStatus').textContent = '';
+      document.getElementById('editSyncStatus').textContent = '';
       document.getElementById('editModal').classList.add('open');
     }
 
@@ -515,10 +585,7 @@
         const savedPath = await uploadFileToGitHub('files/pdf', file);
         document.getElementById('editPdf').value = savedPath;
         st.textContent = `完了: ${savedPath}`;
-      } catch (e) {
-        st.textContent = '失敗';
-        alert(`GitHubアップロード失敗: ${e.message}`);
-      }
+      } catch (e) { st.textContent = '失敗'; alert(`GitHubアップロード失敗: ${e.message}`); }
     });
 
     document.getElementById('uploadNearGhBtn').addEventListener('click', async () => {
@@ -531,18 +598,16 @@
         for (let i = 0; i < files.length; i++) {
           st.textContent = `送信中 (${i + 1}/${files.length})...`;
           const savedPath = await uploadFileToGitHub('files/near', files[i]);
-          list.push(savedPath);
+          if (!list.includes(savedPath)) list.push(savedPath);
         }
         ta.value = list.join('\n');
         st.textContent = `完了 (${files.length}枚)`;
-      } catch (e) {
-        st.textContent = '失敗';
-        alert(`GitHubアップロード失敗: ${e.message}`);
-      }
+      } catch (e) { st.textContent = '失敗'; alert(`GitHubアップロード失敗: ${e.message}`); }
     });
 
-    document.getElementById('saveEditBtn').addEventListener('click', () => {
+    document.getElementById('saveEditBtn').addEventListener('click', async () => {
       if (!state.editing) return;
+      const st = document.getElementById('editSyncStatus');
       const e = getEntry(state.editing);
       e.override = {
         name: document.getElementById('editName').value.trim(),
@@ -551,23 +616,45 @@
         pdf: document.getElementById('editPdf').value.trim(),
         nearMap: splitMultiUrls(document.getElementById('editNearMap').value).join('|')
       };
-      state.store[rowId(state.editing)] = e; saveStore();
-      document.getElementById('editModal').classList.remove('open'); updateCityOptions(); render();
+      state.store[rowId(state.editing)] = e; saveStore(); updateCityOptions(); render();
+
+      if (state.gh.autoCsv && hasGhCfg()) {
+        try {
+          st.textContent = 'GitHub の map_data.csv を更新中...';
+          await pushCsvToGitHub(`Edit: ${e.override.name}`);
+          st.textContent = '完了（約1分でスマホにも反映）';
+          setTimeout(() => document.getElementById('editModal').classList.remove('open'), 600);
+        } catch (err) {
+          alert(`端末内には保存しましたが、GitHub CSV自動更新に失敗: ${err.message}`);
+        }
+      } else {
+        document.getElementById('editModal').classList.remove('open');
+      }
     });
-    document.getElementById('deleteItemBtn').addEventListener('click', () => {
-      if (!state.editing || !confirm('この項目を削除しますか？')) return;
+
+    document.getElementById('deleteItemBtn').addEventListener('click', async () => {
+      if (!state.editing || !confirm('この項目を削除しますか？（自動反映ONならCSVからも削除されます）')) return;
+      const targetName = getEffectiveRow(state.editing).name;
       const e = getEntry(state.editing); e.deleted = true;
-      state.store[rowId(state.editing)] = e; saveStore();
-      document.getElementById('editModal').classList.remove('open'); updateCityOptions(); render();
+      state.store[rowId(state.editing)] = e; saveStore(); updateCityOptions(); render();
+      if (state.gh.autoCsv && hasGhCfg()) {
+        try { await pushCsvToGitHub(`Delete: ${targetName}`); }
+        catch (err) { alert(`GitHub CSV自動更新に失敗: ${err.message}`); }
+      }
+      document.getElementById('editModal').classList.remove('open');
     });
+
     document.getElementById('addBtn').addEventListener('click', () => {
       document.getElementById('addCat').value = state.tab;
       ['addName', 'addCity', 'addMapUrl', 'addPdf', 'addNearMap'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('addSyncStatus').textContent = '';
       document.getElementById('addModal').classList.add('open');
     });
-    document.getElementById('saveAddBtn').addEventListener('click', () => {
+
+    document.getElementById('saveAddBtn').addEventListener('click', async () => {
       const name = document.getElementById('addName').value.trim();
       if (!name) return alert('名称を入力してください');
+      const st = document.getElementById('addSyncStatus');
       const category = document.getElementById('addCat').value;
       state.customRows.push({
         idx: 100000 + state.customRows.length, origCat: category, origName: name, category, name,
@@ -577,17 +664,74 @@
       saveStore(); state.tab = category;
       document.getElementById('tabGenba').classList.toggle('active', category === '現場');
       document.getElementById('tabWork').classList.toggle('active', category === 'work');
-      document.getElementById('addModal').classList.remove('open'); updateCityOptions(); render();
+      updateCityOptions(); render();
+
+      if (state.gh.autoCsv && hasGhCfg()) {
+        try {
+          st.textContent = 'GitHub の map_data.csv を更新中...';
+          await pushCsvToGitHub(`Add: ${name}`);
+          st.textContent = '完了（約1分でスマホにも反映）';
+          setTimeout(() => document.getElementById('addModal').classList.remove('open'), 600);
+        } catch (err) {
+          alert(`端末内には追加しましたが、GitHub CSV自動更新に失敗: ${err.message}`);
+        }
+      } else {
+        document.getElementById('addModal').classList.remove('open');
+      }
     });
+
+    document.getElementById('pushCsvBtn').addEventListener('click', async () => {
+      try { await pushCsvToGitHub('Manual CSV sync'); alert('GitHub の map_data.csv を上書きしました'); }
+      catch (err) { alert(`失敗: ${err.message}`); }
+    });
+
+    document.getElementById('loadGhFilesBtn').addEventListener('click', async () => {
+      const folder = document.getElementById('manageFolder').value;
+      const listEl = document.getElementById('ghFileList');
+      const st = document.getElementById('ghFilesStatus');
+      listEl.innerHTML = '';
+      if (!hasGhCfg()) return alert('先に GitHub設定 を保存してください');
+      try {
+        st.textContent = '読込中...';
+        const { owner, repo, branch, token } = state.gh;
+        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeRepoPath(folder)}?ref=${encodeURIComponent(branch || 'main')}`;
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const items = (await res.json()).filter(x => x.type === 'file' && x.name !== '.gitkeep');
+        st.textContent = `${items.length}件`;
+        items.forEach(item => {
+          const label = document.createElement('label'); label.className = 'file-item';
+          const cb = document.createElement('input'); cb.type = 'checkbox'; cb.dataset.path = item.path; cb.dataset.sha = item.sha;
+          const span = document.createElement('span'); span.textContent = item.name;
+          label.append(cb, span); listEl.appendChild(label);
+        });
+      } catch (e) { st.textContent = `失敗: ${e.message}`; }
+    });
+
+    document.getElementById('deleteGhFilesBtn').addEventListener('click', async () => {
+      const checked = [...document.querySelectorAll('#ghFileList input:checked')];
+      if (!checked.length) return alert('削除するファイルにチェックを入れてください');
+      if (!confirm(`${checked.length}件のファイルを GitHub から完全に削除しますか？`)) return;
+      const st = document.getElementById('ghFilesStatus');
+      const { owner, repo, branch, token } = state.gh;
+      let ok = 0;
+      for (const cb of checked) {
+        try {
+          const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeRepoPath(cb.dataset.path)}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: `Delete ${cb.dataset.path}`, sha: cb.dataset.sha, branch: branch || 'main' })
+          });
+          if (res.ok) ok++;
+        } catch {}
+      }
+      st.textContent = `${ok}/${checked.length}件 削除完了`;
+      document.getElementById('loadGhFilesBtn').click();
+    });
+
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const header = ['区分', '名称', '市町村', '地図URL', 'PDF', '付近の地図'].map(esc).join(',');
-      const lines = allRows().filter(r => !getEntry(r).deleted).map(r => {
-        const row = getEffectiveRow(r);
-        return [row.category, row.name, row.city, row.mapUrl, row.pdf, splitMultiUrls(row.nearMap).join('|')].map(esc).join(',');
-      });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\uFEFF' + [header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.href = URL.createObjectURL(new Blob([buildCsvString()], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'map_data.csv'; a.click();
     });
     document.getElementById('prevImgBtn').addEventListener('click', () => { const n = state.gallery.urls.length; if (n) { state.gallery.index = (state.gallery.index - 1 + n) % n; renderGallery(); } });
@@ -596,13 +740,13 @@
     function syncGearView() {
       document.getElementById('gearLockView').style.display = state.unlocked ? 'none' : 'block';
       document.getElementById('gearPanelView').style.display = state.unlocked ? 'block' : 'none';
-      if (!state.unlocked) {
-        document.getElementById('pinInput').value = '';
-      } else {
+      if (!state.unlocked) document.getElementById('pinInput').value = '';
+      else {
         document.getElementById('ghOwner').value = state.gh.owner || '';
         document.getElementById('ghRepo').value = state.gh.repo || 'crispy-chicken';
         document.getElementById('ghBranch').value = state.gh.branch || 'main';
         document.getElementById('ghToken').value = state.gh.token || '';
+        document.getElementById('ghAutoCsv').checked = state.gh.autoCsv !== false;
       }
     }
     document.getElementById('saveGhBtn').addEventListener('click', () => {
@@ -610,10 +754,10 @@
         owner: document.getElementById('ghOwner').value.trim(),
         repo: document.getElementById('ghRepo').value.trim() || 'crispy-chicken',
         branch: document.getElementById('ghBranch').value.trim() || 'main',
-        token: document.getElementById('ghToken').value.trim()
+        token: document.getElementById('ghToken').value.trim(),
+        autoCsv: document.getElementById('ghAutoCsv').checked
       };
-      saveGhCfg();
-      alert('GitHub設定を保存しました');
+      saveGhCfg(); alert('GitHub設定を保存しました');
     });
     document.getElementById('gearBtn').addEventListener('click', () => { syncGearView(); document.getElementById('gearModal').classList.add('open'); });
     document.getElementById('unlockBtn').addEventListener('click', () => { if (document.getElementById('pinInput').value === PASSCODE) { state.unlocked = true; syncGearView(); } else alert('パスコードが違います'); });
