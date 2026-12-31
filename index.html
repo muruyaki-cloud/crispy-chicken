@@ -439,4 +439,348 @@
       };
 
       // A:区分, B:名称, C:市町村, D:地図URL, E:PDFの参照先, F:付近の地図の参照先
-      const firstCols = splitLine(lines[0]).map(c => c.replace(/^\uFEFF/,
+      const firstCols = splitLine(lines[0]).map(c => c.replace(/^\uFEFF/, ''));
+      const isHeader = ['区分', '名称', '市町村', '地図', 'pdf', '付近'].some(k =>
+        firstCols.join(' ').toLowerCase().includes(k)
+      );
+      const bodyLines = isHeader ? lines.slice(1) : lines;
+
+      return bodyLines.map((line, idx) => {
+        const cols = splitLine(line);
+        const rawCat = (cols[0] || '').trim().toLowerCase();
+        const category = rawCat.includes('work') ? 'work' : '現場';
+        const name = (cols[1] || '').trim();
+        const city = (cols[2] || '').trim();
+        const mapUrl = (cols[3] || '').trim();
+        const pdf = (cols[4] || '').trim();
+        const nearMap = (cols[5] || '').trim();
+        return {
+          idx,
+          origCat: category,
+          origName: name,
+          category,
+          name,
+          city,
+          mapUrl,
+          pdf,
+          nearMap
+        };
+      }).filter(r => r.name);
+    }
+
+    async function loadCsv(force = false) {
+      const statusEl = document.getElementById('statusText');
+      try {
+        const url = `${CSV_FILE}${force ? `?t=${Date.now()}` : ''}`;
+        const res = await fetch(url, { cache: force ? 'reload' : 'default' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        state.rows = parseCsv(decodeCsvBuffer(buf));
+        statusEl.textContent = `map_data.csv (${state.rows.length}件)`;
+      } catch (err) {
+        statusEl.textContent = 'CSV読込失敗';
+      }
+      updateCityOptions();
+      render();
+    }
+
+    function normalizeLink(val) {
+      const v = (val || '').trim();
+      if (!v) return '';
+      if (/^https?:\/\//i.test(v)) return v;
+      // URLではなくファイル名だけが入っている場合は共有フォルダを開く
+      return SHARED_FOLDER_URL;
+    }
+
+    function updateCityOptions() {
+      const sel = document.getElementById('cityFilter');
+      const cities = [...new Set(
+        state.rows
+          .filter(r => r.category === state.tab && !getEntry(r).deleted)
+          .map(r => getEffectiveRow(r).city)
+          .filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b, 'ja'));
+
+      const prev = state.city;
+      sel.innerHTML = '<option value="">全市町村</option>';
+      for (const c of cities) {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      }
+      sel.value = cities.includes(prev) ? prev : (state.city = '', '');
+    }
+
+    function getFilteredRows() {
+      const q = state.query.trim().toLowerCase();
+      const list = state.rows
+        .filter(r => r.category === state.tab && !getEntry(r).deleted)
+        .map(r => ({ base: r, row: getEffectiveRow(r), entry: getEntry(r) }))
+        .filter(({ row }) => {
+          if (state.city && row.city !== state.city) return false;
+          if (!q) return true;
+          return `${row.name} ${row.city}`.toLowerCase().includes(q);
+        });
+
+      if (state.sortMode === 'csv') {
+        return list.sort((a, b) => a.base.idx - b.base.idx);
+      }
+      return list.sort((a, b) => {
+        if (a.entry.pinned !== b.entry.pinned) return a.entry.pinned ? -1 : 1;
+        if (b.entry.count !== a.entry.count) return b.entry.count - a.entry.count;
+        if (b.entry.lastUsed !== a.entry.lastUsed) return b.entry.lastUsed - a.entry.lastUsed;
+        return a.base.idx - b.base.idx;
+      });
+    }
+
+    function render() {
+      const listEl = document.getElementById('list');
+      listEl.innerHTML = '';
+      const items = getFilteredRows();
+
+      for (const { base, row, entry } of items) {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const head = document.createElement('div');
+        head.className = 'card-head';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'title-wrap';
+        titleWrap.textContent = row.name;
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'icon-btn';
+        editBtn.textContent = '✏';
+        editBtn.title = '編集・削除';
+        editBtn.addEventListener('click', () => openEdit(base, row));
+
+        const pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = `icon-btn ${entry.pinned ? 'pinned' : ''}`;
+        pinBtn.textContent = entry.pinned ? '★' : '☆';
+        pinBtn.title = 'ピン留め';
+        pinBtn.addEventListener('click', () => togglePin(base));
+
+        titleWrap.append(editBtn, pinBtn);
+        head.appendChild(titleWrap);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta-line';
+        if (row.city) {
+          const b = document.createElement('span');
+          b.className = 'badge';
+          b.textContent = row.city;
+          meta.appendChild(b);
+        }
+        const countSpan = document.createElement('span');
+        countSpan.textContent = `利用 ${entry.count}回`;
+        meta.appendChild(countSpan);
+
+        const grid = document.createElement('div');
+        grid.className = 'btn-grid';
+
+        // D列: マップを開いて
+        const mapHref = row.mapUrl
+          ? row.mapUrl
+          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${row.name} ${row.city}`.trim())}`;
+        const mapLink = document.createElement('a');
+        mapLink.className = 'btn-main';
+        mapLink.href = mapHref;
+        mapLink.target = '_blank';
+        mapLink.rel = 'noopener';
+        mapLink.textContent = 'マップを開いて';
+        mapLink.addEventListener('click', () => bumpUsage(base));
+
+        // F列: 付近の地図（未指定ならグレーアウト）
+        const nearHref = normalizeLink(row.nearMap);
+        const nearLink = document.createElement('a');
+        nearLink.className = `btn-sub ${nearHref ? 'btn-has' : 'btn-disabled'}`;
+        nearLink.textContent = '付近の地図';
+        if (nearHref) {
+          nearLink.href = nearHref;
+          nearLink.target = '_blank';
+          nearLink.rel = 'noopener';
+          nearLink.addEventListener('click', () => bumpUsage(base));
+        } else {
+          nearLink.setAttribute('aria-disabled', 'true');
+          nearLink.tabIndex = -1;
+        }
+
+        // C列: 市町村フィルタボタン
+        const cityBtn = document.createElement('button');
+        cityBtn.type = 'button';
+        cityBtn.className = 'btn-sub';
+        cityBtn.textContent = row.city ? row.city : '市町村';
+        if (!row.city) {
+          cityBtn.classList.add('btn-disabled');
+          cityBtn.disabled = true;
+        } else {
+          cityBtn.addEventListener('click', () => {
+            state.city = row.city;
+            document.getElementById('cityFilter').value = row.city;
+            render();
+          });
+        }
+
+        // E列: PDFを開く（未指定ならグレーアウト）
+        const pdfHref = normalizeLink(row.pdf);
+        const pdfLink = document.createElement('a');
+        pdfLink.className = `btn-sub ${pdfHref ? 'btn-has' : 'btn-disabled'}`;
+        pdfLink.textContent = 'PDFを開く';
+        if (pdfHref) {
+          pdfLink.href = pdfHref;
+          pdfLink.target = '_blank';
+          pdfLink.rel = 'noopener';
+          pdfLink.addEventListener('click', () => bumpUsage(base));
+        } else {
+          pdfLink.setAttribute('aria-disabled', 'true');
+          pdfLink.tabIndex = -1;
+        }
+
+        grid.append(mapLink, nearLink, cityBtn, pdfLink);
+        card.append(head, meta, grid);
+        listEl.appendChild(card);
+      }
+    }
+
+    function openEdit(base, row) {
+      state.editing = base;
+      document.getElementById('editName').value = row.name;
+      document.getElementById('editCity').value = row.city;
+      document.getElementById('editMapUrl').value = row.mapUrl;
+      document.getElementById('editPdf').value = row.pdf;
+      document.getElementById('editNearMap').value = row.nearMap;
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    document.getElementById('saveEditBtn').addEventListener('click', () => {
+      if (!state.editing) return;
+      const e = getEntry(state.editing);
+      e.override = {
+        name: document.getElementById('editName').value.trim(),
+        city: document.getElementById('editCity').value.trim(),
+        mapUrl: document.getElementById('editMapUrl').value.trim(),
+        pdf: document.getElementById('editPdf').value.trim(),
+        nearMap: document.getElementById('editNearMap').value.trim()
+      };
+      state.store[rowId(state.editing)] = e;
+      saveStore();
+      document.getElementById('editModal').classList.remove('open');
+      updateCityOptions();
+      render();
+    });
+
+    document.getElementById('deleteItemBtn').addEventListener('click', () => {
+      if (!state.editing) return;
+      if (!confirm('この項目を削除しますか？')) return;
+      const e = getEntry(state.editing);
+      e.deleted = true;
+      state.store[rowId(state.editing)] = e;
+      saveStore();
+      document.getElementById('editModal').classList.remove('open');
+      updateCityOptions();
+      render();
+    });
+
+    // 歯車＆パスコード
+    function syncGearView() {
+      document.getElementById('gearLockView').style.display = state.unlocked ? 'none' : 'block';
+      document.getElementById('gearPanelView').style.display = state.unlocked ? 'block' : 'none';
+      if (!state.unlocked) document.getElementById('pinInput').value = '';
+    }
+
+    document.getElementById('gearBtn').addEventListener('click', () => {
+      syncGearView();
+      document.getElementById('gearModal').classList.add('open');
+    });
+
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      if (document.getElementById('pinInput').value === PASSCODE) {
+        state.unlocked = true;
+        syncGearView();
+      } else {
+        alert('パスコードが違います');
+      }
+    });
+
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      state.unlocked = false;
+      syncGearView();
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.remove('open');
+      });
+    });
+
+    document.getElementById('restoreDeletedBtn').addEventListener('click', () => {
+      Object.values(state.store).forEach(v => { v.deleted = false; });
+      saveStore();
+      updateCityOptions();
+      render();
+    });
+
+    document.getElementById('resetUsageBtn').addEventListener('click', () => {
+      if (!confirm('利用回数とピン留めをリセットしますか？')) return;
+      Object.values(state.store).forEach(v => { v.count = 0; v.pinned = false; v.lastUsed = 0; });
+      saveStore();
+      render();
+    });
+
+    document.getElementById('tabGenba').addEventListener('click', () => {
+      state.tab = '現場';
+      document.getElementById('tabGenba').classList.add('active');
+      document.getElementById('tabWork').classList.remove('active');
+      updateCityOptions();
+      render();
+    });
+
+    document.getElementById('tabWork').addEventListener('click', () => {
+      state.tab = 'work';
+      document.getElementById('tabWork').classList.add('active');
+      document.getElementById('tabGenba').classList.remove('active');
+      updateCityOptions();
+      render();
+    });
+
+    document.getElementById('cityFilter').addEventListener('change', (e) => {
+      state.city = e.target.value;
+      render();
+    });
+
+    document.getElementById('sortMode').addEventListener('change', (e) => {
+      state.sortMode = e.target.value;
+      render();
+    });
+
+    document.getElementById('searchBox').addEventListener('input', (e) => {
+      state.query = e.target.value;
+      render();
+    });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      state.query = '';
+      document.getElementById('searchBox').value = '';
+      render();
+    });
+
+    document.getElementById('reloadBtn').addEventListener('click', () => loadCsv(true));
+
+    document.getElementById('csvFile').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.rows = parseCsv(decodeCsvBuffer(await file.arrayBuffer()));
+      document.getElementById('statusText').textContent = `手動読込 (${state.rows.length}件)`;
+      updateCityOptions();
+      render();
+      document.getElementById('gearModal').classList.remove('open');
+    });
+
+    loadCsv(false);
+  </script>
+</body>
+</html>
